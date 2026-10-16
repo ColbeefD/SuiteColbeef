@@ -10,7 +10,8 @@
  *   - Ajustes/perfil  → localStorage "suite_settings_v2" (tema, preferencias…)
  *   - Navegación      → sidebar (escritorio), drawer (móvil), mosaico y menú
  *   - Accesos recientes → localStorage/sessionStorage según privacidad
- *   - Acceso admin    → contraseña maestra → JWT en cookie (validado por API)
+ *   - Identidad       → login individual, permisos por programa y SSO
+ *   - Acceso admin    → rol Administrador TI (contraseña maestra solo transitoria)
  *   - PIN Power BI     → validado en servidor (cookie HttpOnly)
  *   - PIN Rendimientos → validado en cliente (ver nota en RENDIMIENTOS_PIN)
  *   - Métricas de uso  → POST /api/stats/event (telemetría no bloqueante)
@@ -30,6 +31,10 @@
   var hasAdminSession = false;
   var pendingAdminAccessResolver = null;
   var ADMIN_UNLOCKED_KEY = "WorkColbeef_admin_unlocked_v1";
+  var portalSession = null;
+  var portalApplicationsBySlug = {};
+  var portalAdminUsers = [];
+  var portalAdminApplications = [];
 
   /** Modelo por defecto (alineado con data/suite-settings-default.json) */
   var DEFAULT_SETTINGS = {
@@ -104,6 +109,142 @@
     administrativo: "Administrativo",
     "power-bi": "Power BI"
   };
+
+  function portalJsonFetch(url, options) {
+    var opts = options || {};
+    opts.credentials = "include";
+    opts.headers = Object.assign({ Accept: "application/json" }, opts.headers || {});
+    return fetch(url, opts).then(function (res) {
+      return res.json().catch(function () {
+        return {};
+      }).then(function (data) {
+        if (!res.ok || data.ok === false) {
+          var err = new Error(data.error || data.message || "No se pudo completar la solicitud.");
+          err.status = res.status;
+          err.details = data.errors || null;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function addDynamicApplicationLink(application) {
+    if (document.querySelector('[data-program-id="' + application.slug + '"]')) return;
+    var tile = document.querySelector('.moduleTile[data-app-id="' + application.module_slug + '"]');
+    var actions = tile && tile.querySelector(".moduleTileActions");
+    if (!actions) return;
+    var link = document.createElement("a");
+    link.className = "moduleTileBtn";
+    link.href = application.base_url;
+    link.textContent = application.name;
+    link.setAttribute("data-program-id", application.slug);
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      navigateToModule(application.base_url, moduleMetaFromLink(link, application.module_slug));
+    });
+    actions.appendChild(link);
+  }
+
+  function applyPortalPermissions(data) {
+    portalSession = data;
+    portalApplicationsBySlug = {};
+    (data.applications || []).forEach(function (application) {
+      portalApplicationsBySlug[application.slug] = application;
+      var existing = document.querySelector('[data-program-id="' + application.slug + '"]');
+      if (existing) {
+        existing.href = application.base_url;
+        existing.textContent = application.name;
+      } else {
+        addDynamicApplicationLink(application);
+      }
+    });
+
+    document.querySelectorAll(".moduleTileBtn[data-program-id]").forEach(function (link) {
+      link.hidden = !portalApplicationsBySlug[link.getAttribute("data-program-id")];
+    });
+    document.querySelectorAll(".moduleTile").forEach(function (tile) {
+      tile.hidden = !tile.querySelector(".moduleTileBtn[data-program-id]:not([hidden])");
+    });
+    document.querySelectorAll(".menuItem[data-app-id]").forEach(function (item) {
+      item.hidden = !document.querySelector(
+        '.moduleTile[data-app-id="' + item.getAttribute("data-app-id") + '"]:not([hidden])'
+      );
+    });
+    document.querySelectorAll(".searchModal-link[href]").forEach(function (link) {
+      var href = link.getAttribute("href");
+      var known = null;
+      Object.keys(portalApplicationsBySlug).some(function (slug) {
+        var application = portalApplicationsBySlug[slug];
+        if (application.base_url === href) {
+          known = application;
+          return true;
+        }
+        return false;
+      });
+      if (!known) {
+        link.hidden = true;
+      } else {
+        link.setAttribute("data-program-id", known.slug);
+      }
+    });
+
+    var isAdmin = !!(data.user && data.user.is_admin);
+    hasAdminSession = isAdmin;
+    var settingsBtn = document.getElementById("settingsOpenBtn");
+    var logoutBtn = document.getElementById("portalLogoutBtn");
+    if (settingsBtn) settingsBtn.hidden = !isAdmin;
+    if (logoutBtn) logoutBtn.hidden = false;
+
+    var name = data.user && data.user.name;
+    var profileName = document.getElementById("settingsNombreCompleto");
+    var profileCargo = document.getElementById("settingsCargo");
+    var profileDepartment = document.getElementById("settingsDepartamento");
+    var avatar = document.getElementById("settingsProfileAvatar");
+    if (profileName) profileName.textContent = name || data.user.username || "Usuario";
+    if (profileCargo) profileCargo.textContent = data.user.job_title || "Sin cargo";
+    if (profileDepartment) profileDepartment.textContent = data.user.department || "Sin departamento";
+    if (avatar) avatar.textContent = (name || data.user.username || "U").charAt(0).toUpperCase();
+    renderRecentAccess();
+  }
+
+  function initPortalIdentity() {
+    var logout = document.getElementById("portalLogoutBtn");
+
+    if (logout) {
+      logout.addEventListener("click", function () {
+        portalJsonFetch("/api/auth/logout", { method: "POST" }).finally(function () {
+          window.location.replace("/index.html");
+        });
+      });
+    }
+
+    portalJsonFetch("/api/auth/session")
+      .then(function (data) {
+        if (data.authenticated) {
+          applyPortalPermissions(data);
+        } else {
+          window.location.replace("/index.html");
+        }
+      })
+      .catch(function () {
+        window.location.replace("/index.html");
+      });
+  }
+
+  function launchSsoApplication(slug) {
+    portalJsonFetch("/api/sso/authorize/" + encodeURIComponent(slug), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ next: "/app/dashboard.html" })
+    })
+      .then(function (data) {
+        window.location.href = data.url;
+      })
+      .catch(function (error) {
+        window.alert(error.message || "No se pudo abrir la aplicación.");
+      });
+  }
 
   function getHistorialMode() {
     var s = loadSettings();
@@ -225,6 +366,13 @@
     if (!listEl || !emptyEl) return;
 
     var items = loadRecentAccessList();
+    if (portalSession) {
+      items = items.filter(function (item) {
+        return Object.keys(portalApplicationsBySlug).some(function (slug) {
+          return portalApplicationsBySlug[slug].base_url === item.href;
+        });
+      });
+    }
     listEl.textContent = "";
 
     if (!items.length) {
@@ -278,6 +426,10 @@
 
   function openRecentAccessItem(item) {
     if (!item || !item.href) return;
+    var allowed = Object.keys(portalApplicationsBySlug).some(function (slug) {
+      return portalApplicationsBySlug[slug].base_url === item.href;
+    });
+    if (portalSession && !allowed) return;
     if (item.appId) {
       sendUsageEvent("module_click", item.appId);
       setActiveMenuByAppId(item.appId);
@@ -316,6 +468,21 @@
   function navigateToModule(href, meta) {
     if (!href || !/^https?:\/\//i.test(String(href))) return;
     meta = meta || {};
+
+    var portalApplication = portalApplicationsBySlug[meta.applicationSlug || ""];
+    if (!portalApplication) {
+      Object.keys(portalApplicationsBySlug).some(function (slug) {
+        if (portalApplicationsBySlug[slug].base_url === href) {
+          portalApplication = portalApplicationsBySlug[slug];
+          return true;
+        }
+        return false;
+      });
+    }
+    if (portalApplication && portalApplication.sso_type === "workcolbeef_code") {
+      launchSsoApplication(portalApplication.slug);
+      return;
+    }
 
     if (meta.pinType === "powerbi") {
       requirePowerBiPinThenOpen(href, meta);
@@ -358,6 +525,7 @@
     return {
       label: label || moduleName || "Módulo",
       appId: appId || (tile && tile.getAttribute("data-app-id")) || "",
+      applicationSlug: el.getAttribute("data-program-id") || "",
       programId: programIdFromHref(el.getAttribute("href") || label),
       programLabel: label || moduleName || "Módulo",
       pinType: el.getAttribute("data-requires-pin") === "rendimientos" ? "rendimientos" : appId === "power-bi" ? "powerbi" : ""
@@ -505,7 +673,18 @@
 
   function openSettingsView() {
     applySettingsToUI(loadSettings());
-    activateSettingsTab("cuenta");
+    if (portalSession && portalSession.user) {
+      var user = portalSession.user;
+      var profileName = document.getElementById("settingsNombreCompleto");
+      var profileCargo = document.getElementById("settingsCargo");
+      var profileDepartment = document.getElementById("settingsDepartamento");
+      var avatar = document.getElementById("settingsProfileAvatar");
+      if (profileName) profileName.textContent = user.name || user.username || "Usuario";
+      if (profileCargo) profileCargo.textContent = user.job_title || "Sin cargo";
+      if (profileDepartment) profileDepartment.textContent = user.department || "Sin departamento";
+      if (avatar) avatar.textContent = (user.name || user.username || "U").charAt(0).toUpperCase();
+    }
+    activateSettingsTab("usuarios");
     showView("settings");
   }
 
@@ -581,6 +760,9 @@
   }
 
   function requestAdminAccess() {
+    if (portalSession) {
+      return Promise.resolve(!!(portalSession.user && portalSession.user.is_admin));
+    }
     if (hasAdminSession) return Promise.resolve(true);
     // Requiere contraseña por pestaña: solo recuerda en sessionStorage.
     // Si cierras el navegador/la pestaña (sales del programa), vuelve a pedirla.
@@ -618,6 +800,261 @@
     }
     if (tabId === "bugs") {
       loadBugAdminStats();
+    }
+    if (tabId === "usuarios") {
+      loadPortalAdminUsers();
+    }
+    if (tabId === "aplicaciones") {
+      loadPortalAdminApplications();
+    }
+  }
+
+  function setFieldValue(id, value) {
+    var field = document.getElementById(id);
+    if (field) field.value = value == null ? "" : String(value);
+  }
+
+  function renderPortalPermissions(selectedIds) {
+    var root = document.getElementById("portalPermissionList");
+    if (!root) return;
+    root.textContent = "";
+    var selected = {};
+    (selectedIds || []).forEach(function (id) {
+      selected[String(id)] = true;
+    });
+    portalAdminApplications.forEach(function (application) {
+      var label = document.createElement("label");
+      label.className = "portalPermissionItem";
+      var checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.value = String(application.id);
+      checkbox.checked = !!selected[String(application.id)];
+      checkbox.setAttribute("data-portal-application-id", String(application.id));
+      var text = document.createElement("span");
+      text.textContent = application.module_name + " · " + application.name;
+      label.appendChild(checkbox);
+      label.appendChild(text);
+      root.appendChild(label);
+    });
+  }
+
+  function resetPortalUserForm() {
+    var form = document.getElementById("portalUserForm");
+    if (form) form.reset();
+    setFieldValue("portalUserId", "");
+    setFieldValue("portalUserRole", "user");
+    setFieldValue("portalUserActive", "1");
+    renderPortalPermissions([]);
+    var status = document.getElementById("portalUserFormStatus");
+    if (status) status.textContent = "";
+  }
+
+  function editPortalUser(user) {
+    setFieldValue("portalUserId", user.id);
+    setFieldValue("portalUserUsername", user.username);
+    setFieldValue("portalUserName", user.name);
+    setFieldValue("portalUserEmail", user.email);
+    setFieldValue("portalUserPassword", "");
+    setFieldValue("portalUserRole", user.role);
+    setFieldValue("portalUserActive", user.is_active ? "1" : "0");
+    setFieldValue("portalUserDepartment", user.department);
+    setFieldValue("portalUserJobTitle", user.job_title);
+    renderPortalPermissions((user.applications || []).map(function (app) { return app.id; }));
+    var form = document.getElementById("portalUserForm");
+    if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderPortalUsers() {
+    var root = document.getElementById("portalUsersList");
+    if (!root) return;
+    root.textContent = "";
+    portalAdminUsers.forEach(function (user) {
+      var row = document.createElement("div");
+      row.className = "portalAdminRow";
+      var meta = document.createElement("div");
+      meta.className = "portalAdminRowMeta";
+      var name = document.createElement("strong");
+      name.textContent = user.name + " · " + (user.role === "admin" ? "Administrador TI" : "Usuario");
+      var detail = document.createElement("span");
+      detail.textContent =
+        user.username + " · " + user.email + " · " +
+        (user.is_active ? "Activo" : "Inactivo") + " · " +
+        (user.applications || []).length + " programa(s)";
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "portalAdminEditBtn";
+      edit.textContent = "Editar";
+      edit.addEventListener("click", function () { editPortalUser(user); });
+      meta.appendChild(name);
+      meta.appendChild(detail);
+      row.appendChild(meta);
+      row.appendChild(edit);
+      root.appendChild(row);
+    });
+  }
+
+  function loadPortalAdminUsers() {
+    if (!portalSession || !portalSession.user || !portalSession.user.is_admin) return;
+    var root = document.getElementById("portalUsersList");
+    if (root) root.textContent = "Cargando usuarios…";
+    portalJsonFetch("/api/portal-admin/users")
+      .then(function (data) {
+        portalAdminUsers = data.users || [];
+        portalAdminApplications = data.applications || [];
+        renderPortalPermissions([]);
+        renderPortalUsers();
+      })
+      .catch(function (error) {
+        if (root) root.textContent = error.message;
+      });
+  }
+
+  function resetPortalApplicationForm() {
+    var form = document.getElementById("portalApplicationForm");
+    if (form) form.reset();
+    setFieldValue("portalApplicationId", "");
+    setFieldValue("portalApplicationSsoType", "none");
+    setFieldValue("portalApplicationOrder", "100");
+    setFieldValue("portalApplicationActive", "1");
+    var status = document.getElementById("portalApplicationFormStatus");
+    if (status) status.textContent = "";
+  }
+
+  function editPortalApplication(application) {
+    setFieldValue("portalApplicationId", application.id);
+    setFieldValue("portalApplicationSlug", application.slug);
+    setFieldValue("portalApplicationName", application.name);
+    setFieldValue("portalApplicationModuleSlug", application.module_slug);
+    setFieldValue("portalApplicationModuleName", application.module_name);
+    setFieldValue("portalApplicationUrl", application.base_url);
+    setFieldValue("portalApplicationSsoType", application.sso_type);
+    setFieldValue("portalApplicationAudience", application.sso_audience);
+    setFieldValue("portalApplicationOrder", application.sort_order);
+    setFieldValue("portalApplicationActive", application.is_active ? "1" : "0");
+    var form = document.getElementById("portalApplicationForm");
+    if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderPortalApplications() {
+    var root = document.getElementById("portalApplicationsList");
+    if (!root) return;
+    root.textContent = "";
+    portalAdminApplications.forEach(function (application) {
+      var row = document.createElement("div");
+      row.className = "portalAdminRow";
+      var meta = document.createElement("div");
+      meta.className = "portalAdminRowMeta";
+      var name = document.createElement("strong");
+      name.textContent = application.module_name + " · " + application.name;
+      var detail = document.createElement("span");
+      detail.textContent =
+        application.slug + " · " +
+        (application.is_active ? "Activa" : "Inactiva") + " · " +
+        (application.sso_type === "workcolbeef_code" ? "SSO" : "Login propio");
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "portalAdminEditBtn";
+      edit.textContent = "Editar";
+      edit.addEventListener("click", function () { editPortalApplication(application); });
+      meta.appendChild(name);
+      meta.appendChild(detail);
+      row.appendChild(meta);
+      row.appendChild(edit);
+      root.appendChild(row);
+    });
+  }
+
+  function loadPortalAdminApplications() {
+    if (!portalSession || !portalSession.user || !portalSession.user.is_admin) return;
+    var root = document.getElementById("portalApplicationsList");
+    if (root) root.textContent = "Cargando aplicaciones…";
+    portalJsonFetch("/api/portal-admin/applications")
+      .then(function (data) {
+        portalAdminApplications = data.applications || [];
+        renderPortalApplications();
+      })
+      .catch(function (error) {
+        if (root) root.textContent = error.message;
+      });
+  }
+
+  function initPortalAdminForms() {
+    var userForm = document.getElementById("portalUserForm");
+    var userCancel = document.getElementById("portalUserCancelEdit");
+    var applicationForm = document.getElementById("portalApplicationForm");
+    var applicationCancel = document.getElementById("portalApplicationCancelEdit");
+
+    if (userCancel) userCancel.addEventListener("click", resetPortalUserForm);
+    if (applicationCancel) applicationCancel.addEventListener("click", resetPortalApplicationForm);
+
+    if (userForm) {
+      userForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var id = document.getElementById("portalUserId").value;
+        var password = document.getElementById("portalUserPassword").value;
+        var applicationIds = Array.prototype.slice.call(
+          document.querySelectorAll("[data-portal-application-id]:checked")
+        ).map(function (checkbox) { return Number(checkbox.value); });
+        var payload = {
+          username: document.getElementById("portalUserUsername").value.trim(),
+          name: document.getElementById("portalUserName").value.trim(),
+          email: document.getElementById("portalUserEmail").value.trim(),
+          role: document.getElementById("portalUserRole").value,
+          is_active: document.getElementById("portalUserActive").value === "1",
+          department: document.getElementById("portalUserDepartment").value.trim() || null,
+          job_title: document.getElementById("portalUserJobTitle").value.trim() || null,
+          application_ids: applicationIds
+        };
+        if (password) payload.password = password;
+        var status = document.getElementById("portalUserFormStatus");
+        if (status) status.textContent = "Guardando…";
+        portalJsonFetch("/api/portal-admin/users" + (id ? "/" + encodeURIComponent(id) : ""), {
+          method: id ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function () {
+            resetPortalUserForm();
+            loadPortalAdminUsers();
+            if (status) status.textContent = "Usuario guardado.";
+          })
+          .catch(function (error) {
+            if (status) status.textContent = error.message;
+          });
+      });
+    }
+
+    if (applicationForm) {
+      applicationForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var id = document.getElementById("portalApplicationId").value;
+        var payload = {
+          slug: document.getElementById("portalApplicationSlug").value.trim(),
+          name: document.getElementById("portalApplicationName").value.trim(),
+          module_slug: document.getElementById("portalApplicationModuleSlug").value.trim(),
+          module_name: document.getElementById("portalApplicationModuleName").value.trim(),
+          base_url: document.getElementById("portalApplicationUrl").value.trim(),
+          sso_type: document.getElementById("portalApplicationSsoType").value,
+          sso_audience: document.getElementById("portalApplicationAudience").value.trim() || null,
+          sort_order: Number(document.getElementById("portalApplicationOrder").value),
+          is_active: document.getElementById("portalApplicationActive").value === "1"
+        };
+        var status = document.getElementById("portalApplicationFormStatus");
+        if (status) status.textContent = "Guardando…";
+        portalJsonFetch("/api/portal-admin/applications" + (id ? "/" + encodeURIComponent(id) : ""), {
+          method: id ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function () {
+            resetPortalApplicationForm();
+            loadPortalAdminApplications();
+            if (status) status.textContent = "Aplicación guardada.";
+          })
+          .catch(function (error) {
+            if (status) status.textContent = error.message;
+          });
+      });
     }
   }
 
@@ -1540,7 +1977,7 @@
     var items = list.querySelectorAll(".searchModal-item");
     var visible = 0;
     items.forEach(function (li) {
-      var anchors = li.querySelectorAll("a.searchModal-link");
+      var anchors = li.querySelectorAll("a.searchModal-link:not([hidden])");
       var heading = li.querySelector(".searchModal-powerBiHeading, .searchModal-logisticaHeading, .searchModal-gestionHumanaHeading");
       var headingText = heading ? normalizeSearchText(heading.textContent) : "";
       if (!anchors.length) return;
@@ -1572,7 +2009,7 @@
   function getFirstVisibleSearchLink() {
     var list = document.getElementById("searchModalRecentList");
     if (!list) return null;
-    var first = list.querySelector(".searchModal-item:not(.is-search-hidden) a.searchModal-link");
+    var first = list.querySelector(".searchModal-item:not(.is-search-hidden) a.searchModal-link:not([hidden])");
     return first;
   }
 
@@ -1674,6 +2111,10 @@
     var links = Array.prototype.slice.call(document.querySelectorAll(".searchModal-link"));
     links.forEach(function (a) {
       a.addEventListener("click", function (e) {
+        if (a.hidden) {
+          e.preventDefault();
+          return;
+        }
         var href = a.getAttribute("href") || "";
         e.preventDefault();
         closeSearchModal();
@@ -2401,6 +2842,7 @@
     powerBiPinOk = false;
 
     applySettingsToUI(loadSettings());
+    initPortalIdentity();
     initSidebarHover();
     initMobileNav();
     initMenuTracking();
@@ -2418,6 +2860,7 @@
     initSettingsOpen();
     initBackFromSettings();
     initSettingsTabs();
+    initPortalAdminForms();
     initToggleAria();
     initSettingsAutoSave();
     initUsageStatsPeriod();

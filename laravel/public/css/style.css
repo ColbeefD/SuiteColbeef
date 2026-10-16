@@ -171,18 +171,177 @@ body {
 }
 
 .steak {
-  position: absolute;
-  left: 50%;
-  top: 77%;
-  width: clamp(95px, 26vw, 135px);
+  width: clamp(54px, 14vw, 76px);
   height: auto;
+  margin-left: clamp(0px, 0.8vw, 8px);
+  flex: 0 0 auto;
   filter: var(--shadow3d);
-  transform: translate(-50%, -50%);
+  transform: rotate(8deg);
 }
 
 /* Ocultar carga visual */
 .uiTop {
   display: none;
+}
+
+.loginPanel {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  z-index: 7;
+  width: min(380px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 20px;
+  color: #173222;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(14px);
+  transform: translate(-50%, 16px);
+  opacity: 0;
+}
+
+.loginPanel[hidden] {
+  display: none;
+}
+
+.loginPanel.is-visible {
+  animation: loginReveal 0.42s ease forwards;
+}
+
+.loginPanel h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 5vw, 1.7rem);
+  line-height: 1.2;
+}
+
+.loginPanel > p {
+  margin: 7px 0 18px;
+  color: #53645a;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.loginField {
+  display: block;
+  margin-top: 13px;
+  color: #2e4236;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.loginField > span:first-child {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.loginField input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #b9c8bf;
+  border-radius: 11px;
+  color: #15271b;
+  background: rgba(255, 255, 255, 0.95);
+  font: inherit;
+  font-weight: 500;
+  outline: none;
+}
+
+.loginField input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(8, 77, 38, 0.16);
+}
+
+.loginPasswordWrap {
+  position: relative;
+  display: block;
+}
+
+.loginPasswordWrap input {
+  padding-right: 48px;
+}
+
+.loginPasswordToggle {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border: 0;
+  border-radius: 9px;
+  color: #4c6154;
+  background: transparent;
+  place-items: center;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.loginPasswordToggle:hover,
+.loginPasswordToggle:focus-visible {
+  color: var(--green);
+  background: #e8f0eb;
+  outline: none;
+}
+
+.loginPasswordToggle svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.loginError {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border-radius: 9px;
+  color: #861b24;
+  background: #fdebec;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.loginError[hidden] {
+  display: none;
+}
+
+.loginSubmit {
+  width: 100%;
+  min-height: 45px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--green);
+  box-shadow: 0 8px 20px rgba(8, 77, 38, 0.25);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.loginSubmit:hover {
+  background: #063d1e;
+}
+
+.loginSubmit:focus-visible {
+  outline: 3px solid rgba(8, 77, 38, 0.28);
+  outline-offset: 2px;
+}
+
+.loginSubmit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+@keyframes loginReveal {
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 /* Desktop/widescreen */
@@ -234,9 +393,14 @@ body {
   }
 
   .steak {
-    top: 79%;
-    width: clamp(140px, 12vw, 210px);
+    width: clamp(76px, 7vw, 110px);
   }
+
+  .loginPanel {
+    top: 46%;
+    padding: 25px 27px;
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -248,6 +412,12 @@ body {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+
+  .loginPanel.is-visible {
+    animation: none;
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 }
 

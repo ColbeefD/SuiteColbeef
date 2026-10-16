@@ -38,7 +38,9 @@ WorkColbeef Suite es un **portal de acceso unificado** (single pane of glass) a 
 - **Buscador** global de módulos, programas y herramientas.
 - **Asistente virtual "Beef"** basado en Google Gemini (proxy en el backend).
 - **Protección por PIN** para Power BI (servidor) y Rendimientos (cliente).
-- **Ajustes** con perfil, preferencias, tema claro/oscuro, privacidad, estadísticas de uso y gestión de reportes de bugs (PQR).
+- **Login central** con usuarios individuales, roles y permisos por programa.
+- **Administración** de usuarios, aplicaciones, estadísticas y reportes PQR.
+- **SSO piloto con Juricom** mediante códigos temporales de un solo uso.
 - **Estadísticas de uso** por módulo y por programa específico.
 - **Diseño responsive** con menú tipo drawer en móvil.
 
@@ -378,6 +380,10 @@ Backend recomendado. Sirve `laravel/public/` y monta `routes/api.php` bajo `/api
 | Controlador | Responsabilidad |
 |-------------|-----------------|
 | `AdminAuthController` | Login/logout/sesión del admin; JWT con `firebase/php-jwt`; rate limit 30/5min |
+| `PortalAuthController` | Login individual y sesión central del portal |
+| `PortalUserAdminController` | Usuarios, estados, roles y permisos por aplicación |
+| `ApplicationAdminController` | Catálogo administrable de aplicaciones |
+| `PortalSsoController` | Emisión e intercambio atómico de códigos SSO |
 | `ChatProxyController` | Proxy a Gemini (prompt más breve que el de Node) |
 | `PowerBiPinController` | Verificación del PIN de Power BI; rate limit 12/10min; cookie de desbloqueo |
 | `UsageStatsController` | Registro y resumen de métricas (incluye **desglose por programa**) |
@@ -393,6 +399,20 @@ Backend recomendado. Sirve `laravel/public/` y monta `routes/api.php` bajo `/api
 Endpoints comunes (paridad Node/Laravel salvo lo indicado).
 
 ### Autenticación admin
+
+La rama `WorkColbeef-union` usa como mecanismo principal el login individual
+documentado en [PORTAL_AUTH_SSO.md](PORTAL_AUTH_SSO.md). La contraseña maestra
+permanece temporalmente como respaldo durante la migración.
+
+```http
+POST /api/auth/login
+GET  /api/auth/session
+POST /api/auth/logout
+POST /api/sso/authorize/{application}
+POST /api/sso/exchange
+GET  /api/portal-admin/users
+GET  /api/portal-admin/applications
+```
 
 ```http
 POST /api/admin/login

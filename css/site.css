@@ -2782,6 +2782,108 @@ body[data-suite-theme="oscuro"] .searchModal-dialog {
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
 }
 
+.moduleTile[hidden],
+.moduleTileBtn[hidden],
+.menuItem[hidden],
+.searchModal-link[hidden],
+.toolItem[hidden] {
+  display: none !important;
+}
+
+.portalLogoutBtn {
+  border: 0;
+  background: transparent;
+}
+
+.portalAdminForm {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--input-surface);
+}
+
+.portalAdminWide {
+  grid-column: 1 / -1;
+}
+
+.portalPermissions {
+  margin: 16px 0 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.portalPermissions legend {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.portalPermissionList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px 14px;
+}
+
+.portalPermissionItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.portalAdminActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.portalAdminList {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.portalAdminRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.portalAdminRowMeta {
+  min-width: 0;
+}
+
+.portalAdminRowMeta strong,
+.portalAdminRowMeta span {
+  display: block;
+}
+
+.portalAdminRowMeta span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.portalAdminEditBtn {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 11px;
+  color: var(--text);
+  background: var(--row-hover);
+  cursor: pointer;
+}
+
 /* Modal: acceso privado de Ajustes */
 .adminAccessModal {
   position: fixed;

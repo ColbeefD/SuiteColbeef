@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>WorkColbeef - Cargando</title>
+    <title>Ingresar · WorkColbeef</title>
     <link rel="preload" href="./css/style.css" as="style" />
     <link rel="preload" href="./img/pantallaCarga/fondoIPHONE.jpg" as="image" />
     <link rel="prefetch" href="./site.html" />
@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body>
-    <div class="screen" role="presentation" data-next-url="./site.html">
+    <div class="screen" data-next-url="./site.html">
       <!-- Capa 1: Fondo (una imagen según viewport; menos peso al inicio) -->
       <img class="bgImg bgImg--pc" src="img/pantallaCarga/fondoPC.jpg" alt="" draggable="false" fetchpriority="low" />
       <img class="bgImg bgImg--phone" src="img/pantallaCarga/fondoIPHONE.jpg" alt="" draggable="false" fetchpriority="high" />
@@ -31,8 +31,6 @@
 
       <!-- Capa 3: Marca WorkColbeef (letras en orden) + chuleta -->
       <div class="centerStage" aria-hidden="true">
-        <img class="steak" src="img/pantallaCarga/chuleta.png" alt="" draggable="false" loading="eager" />
-
         <div class="word word--WorkColbeef" aria-label="WorkColbeef">
           <span class="letterChar letterChar--work" style="--i: 0">W</span>
           <span class="letterChar letterChar--work" style="--i: 1">o</span>
@@ -45,8 +43,34 @@
           <span class="letterChar letterChar--colbeef" style="--i: 8">e</span>
           <span class="letterChar letterChar--colbeef" style="--i: 9">e</span>
           <span class="letterChar letterChar--colbeef" style="--i: 10">f</span>
+          <img class="steak" src="img/pantallaCarga/chuleta.png" alt="" draggable="false" loading="eager" />
         </div>
       </div>
+
+      <section class="loginPanel" id="loginPanel" aria-labelledby="loginTitle" hidden>
+        <h1 id="loginTitle">Acceso a WorkColbeef</h1>
+        <p>Ingresa con la cuenta asignada por Desarrollo y Tecnología.</p>
+        <form id="loginForm" novalidate>
+          <label class="loginField">
+            <span>Usuario o correo</span>
+            <input id="loginUsername" name="username" autocomplete="username" maxlength="190" required />
+          </label>
+          <label class="loginField">
+            <span>Contraseña</span>
+            <span class="loginPasswordWrap">
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="200" required />
+              <button type="button" class="loginPasswordToggle" id="loginPasswordToggle" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+                  <circle cx="12" cy="12" r="2.8"></circle>
+                </svg>
+              </button>
+            </span>
+          </label>
+          <p class="loginError" id="loginError" role="alert" hidden></p>
+          <button class="loginSubmit" id="loginSubmit" type="submit">Ingresar</button>
+        </form>
+      </section>
 
       <!-- Capa 4: UI (oculta en CSS; script puede usar si la muestras) -->
       <div class="uiTop">

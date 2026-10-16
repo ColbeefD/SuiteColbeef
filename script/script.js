@@ -1,85 +1,151 @@
 (function () {
+  "use strict";
+
   function $(id) {
     return document.getElementById(id);
   }
 
-  var statusEl = $("statusText");
-  var fillEl = $("loaderFill");
   var screenEl = document.querySelector(".screen");
-  var nextUrl = screenEl ? screenEl.getAttribute("data-next-url") || "" : "";
+  var loginPanel = $("loginPanel");
+  var loginForm = $("loginForm");
+  var usernameInput = $("loginUsername");
+  var passwordInput = $("loginPassword");
+  var passwordToggle = $("loginPasswordToggle");
+  var submitButton = $("loginSubmit");
+  var errorEl = $("loginError");
+  var nextUrl = screenEl ? screenEl.getAttribute("data-next-url") || "./site.html" : "./site.html";
+  var minimumAnimation = new Promise(function (resolve) {
+    window.setTimeout(resolve, 900);
+  });
 
-  var startTime = Date.now();
-  /** Mínimo en pantalla para ver letras + sensación de carga (ms). */
-  var MIN_MS = 650;
-  /** Máximo antes de forzar salida (ms). */
-  var MAX_MS = 2200;
-  /** Duración visual de la barra (ms). */
-  var PROGRESS_MS = 850;
-
-  var navigated = false;
-  var progressRaf = null;
-
-  function go() {
-    if (navigated) return;
-    navigated = true;
-    if (progressRaf) {
-      cancelAnimationFrame(progressRaf);
-      progressRaf = null;
-    }
-    if (fillEl) fillEl.style.transform = "scaleX(1)";
-    if (statusEl) statusEl.textContent = "Listo";
-    if (nextUrl) {
-      window.location.href = nextUrl;
-    }
+  function apiRequest(url, options) {
+    return fetch(
+      url,
+      Object.assign(
+        {
+          credentials: "include",
+          headers: { Accept: "application/json" },
+        },
+        options || {}
+      )
+    ).then(function (response) {
+      return response
+        .json()
+        .catch(function () {
+          return {};
+        })
+        .then(function (payload) {
+          if (!response.ok) {
+            var error = new Error(payload.message || "No fue posible completar la solicitud.");
+            error.status = response.status;
+            error.payload = payload;
+            throw error;
+          }
+          return payload;
+        });
+    });
   }
 
-  function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
+  function redirectToPortal() {
+    window.location.replace(nextUrl);
   }
 
-  function setProgress(p) {
-    var clamped = Math.max(0, Math.min(100, p));
-    if (fillEl) {
-      fillEl.style.transform = "scaleX(" + (clamped / 100).toFixed(3) + ")";
+  function setError(message) {
+    if (!errorEl) return;
+    errorEl.textContent = message || "";
+    errorEl.hidden = !message;
+  }
+
+  function showLogin(message) {
+    if (!loginPanel) return;
+    loginPanel.hidden = false;
+    loginPanel.classList.add("is-visible");
+    if (screenEl) screenEl.classList.add("login-ready");
+    setError(message);
+    if (usernameInput) usernameInput.focus();
+  }
+
+  function setSubmitting(submitting) {
+    if (!submitButton) return;
+    submitButton.disabled = submitting;
+    submitButton.textContent = submitting ? "Verificando…" : "Ingresar";
+  }
+
+  function checkSession() {
+    return apiRequest("/api/auth/session")
+      .then(function (session) {
+        return minimumAnimation.then(function () {
+          if (session.authenticated) {
+            redirectToPortal();
+            return;
+          }
+          showLogin();
+        });
+      })
+      .catch(function (error) {
+        return minimumAnimation.then(function () {
+          var message =
+            error.status === 503
+              ? "El acceso aún no ha sido configurado. Contacta a Desarrollo y Tecnología."
+              : "No fue posible validar la sesión. Puedes intentar iniciar sesión.";
+          showLogin(message);
+        });
+      });
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
+
+    var username = usernameInput ? usernameInput.value.trim() : "";
+    var password = passwordInput ? passwordInput.value : "";
+    if (!username || !password) {
+      setError("Ingresa tu usuario y contraseña.");
+      (!username && usernameInput ? usernameInput : passwordInput).focus();
+      return;
     }
-    if (statusEl) {
-      statusEl.textContent = "Cargando... " + Math.round(clamped) + "%";
-    }
+
+    setSubmitting(true);
+    apiRequest("/api/auth/login", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ username: username, password: password }),
+    })
+      .then(function () {
+        redirectToPortal();
+      })
+      .catch(function (error) {
+        var message =
+          error.status === 401 || error.status === 422
+            ? error.message || "Usuario o contraseña incorrectos."
+            : "No fue posible iniciar sesión. Intenta nuevamente.";
+        setError(message);
+        if (passwordInput) {
+          passwordInput.value = "";
+          passwordInput.focus();
+        }
+      })
+      .finally(function () {
+        setSubmitting(false);
+      });
   }
 
-  function tickProgress(ts) {
-    if (navigated) return;
-    if (!tickProgress._start) tickProgress._start = ts;
-    var t = Math.min(1, (ts - tickProgress._start) / PROGRESS_MS);
-    setProgress(easeOutCubic(t) * 100);
-    if (t < 1) {
-      progressRaf = requestAnimationFrame(tickProgress);
-    } else {
-      setProgress(100);
-    }
+  function togglePassword() {
+    if (!passwordInput || !passwordToggle) return;
+    var visible = passwordInput.type === "text";
+    passwordInput.type = visible ? "password" : "text";
+    passwordToggle.setAttribute("aria-pressed", String(!visible));
+    passwordToggle.setAttribute("aria-label", visible ? "Mostrar contraseña" : "Ocultar contraseña");
+    passwordToggle.title = visible ? "Mostrar contraseña" : "Ocultar contraseña";
   }
-
-  function scheduleNavigation() {
-    var elapsed = Date.now() - startTime;
-    var wait = Math.max(0, MIN_MS - elapsed);
-    setTimeout(go, wait);
-  }
-
-  window.addEventListener(
-    "load",
-    function () {
-      scheduleNavigation();
-    },
-    { once: true }
-  );
-
-  setTimeout(go, MAX_MS);
 
   function init() {
-    tickProgress._start = null;
-    if (fillEl) fillEl.style.transform = "scaleX(0)";
-    setProgress(0);
-    progressRaf = requestAnimationFrame(tickProgress);
+    if (loginForm) loginForm.addEventListener("submit", handleSubmit);
+    if (passwordToggle) passwordToggle.addEventListener("click", togglePassword);
+    checkSession();
   }
 
   if (document.readyState === "loading") {

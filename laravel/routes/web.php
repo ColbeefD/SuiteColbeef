@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect('/site.html');
+    return redirect('/index.html');
 });
 
 Route::middleware('admin.jwt')->group(function () {
