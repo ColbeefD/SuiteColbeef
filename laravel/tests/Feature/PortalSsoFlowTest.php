@@ -7,6 +7,7 @@ use App\Models\SsoClient;
 use App\Models\User;
 use App\Services\PortalTokenService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -108,6 +109,39 @@ class PortalSsoFlowTest extends TestCase
             ->withUnencryptedCookie('portal_test_token', $token)
             ->postJson('/api/sso/authorize/juricom')
             ->assertForbidden();
+    }
+
+    public function test_sso_client_command_activates_existing_client_without_rotating_secret(): void
+    {
+        $secretHash = Hash::make('secreto-existente');
+        SsoClient::query()->create([
+            'client_id' => 'control-contratista',
+            'name' => 'Control de Contratistas',
+            'audience' => 'control-contratista',
+            'secret_hash' => $secretHash,
+            'redirect_base_url' => 'http://192.168.20.205:8009',
+            'is_active' => true,
+        ]);
+
+        $exitCode = Artisan::call('portal:sso-client', [
+            'client_id' => 'control-contratista',
+            '--application' => 'contratista',
+            '--activate-only' => true,
+        ]);
+
+        $this->assertSame(0, $exitCode);
+        $client = SsoClient::query()->where('client_id', 'control-contratista')->firstOrFail();
+        $this->assertTrue($client->is_active);
+        $this->assertSame('control-contratista', $client->audience);
+        $this->assertSame($secretHash, $client->secret_hash);
+
+        $application = Application::query()->where('slug', 'contratista')->firstOrFail();
+        $this->assertSame(
+            'http://192.168.20.205:8009/auth/sso/workcolbeef',
+            $application->base_url
+        );
+        $this->assertSame('workcolbeef_code', $application->sso_type);
+        $this->assertSame('control-contratista', $application->sso_audience);
     }
 
     public function test_admin_can_create_user_with_application_permissions(): void
