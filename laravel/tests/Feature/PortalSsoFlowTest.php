@@ -126,6 +126,18 @@ class PortalSsoFlowTest extends TestCase
         $this->assertNull($application->sso_audience);
     }
 
+    public function test_colbeef_ops_is_registered_without_premature_sso_activation(): void
+    {
+        $application = Application::query()
+            ->where('slug', 'colbeef-ops')
+            ->firstOrFail();
+
+        $this->assertSame('Calidad', $application->module_name);
+        $this->assertSame('http://192.168.20.205:8081', $application->base_url);
+        $this->assertSame('none', $application->sso_type);
+        $this->assertNull($application->sso_audience);
+    }
+
     public function test_sso_client_command_activates_existing_client_without_rotating_secret(): void
     {
         $secretHash = Hash::make('secreto-existente');
