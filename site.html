@@ -85,7 +85,7 @@
             href="#"
             data-app-id="tesoreria-cartera"
             data-app-name="Tesorería y cartera"
-            aria-label="Tesorería y cartera: ir al panel y elegir Pago proveedores"
+            aria-label="Tesorería y cartera: ir al panel y elegir Pago proveedores o Gestión cartera"
           >
             <svg class="menuIcon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <rect x="7" y="11" width="34" height="27" rx="4" stroke="currentColor" stroke-width="2" />
@@ -224,7 +224,7 @@
                   data-app-id="control-operativo"
                   data-app-name="Control operativo"
                   role="group"
-                  aria-label="Control operativo: pasa el cursor o usa tab para ver Control operativo y Validador OD"
+                  aria-label="Control operativo: pasa el cursor o usa tab para ver Control operativo, Validador OD e Inv Controller"
                   tabindex="0"
                 >
                   <span class="moduleTileIcon" aria-hidden="true">
@@ -232,10 +232,11 @@
                   </span>
                   <span class="moduleTileName">Control operativo</span>
                   <span class="moduleTileDesc">Central operativa para gestionar el flujo de procesos de la planta de beneficio.</span>
-                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Control operativo y Validador OD.</p>
+                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Control operativo, Validador OD e Inv Controller.</p>
                   <div class="moduleTileActions">
                     <a class="moduleTileBtn" data-program-id="control-operativo" href="http://192.168.100.241:5001/">Control operativo</a>
                     <a class="moduleTileBtn" data-program-id="validador-od" href="http://192.168.20.205:3050/">Validador OD</a>
+                    <a class="moduleTileBtn" data-program-id="inv-controller" href="http://192.168.20.205:5175/ingresar">Inv Controller</a>
                   </div>
                 </div>
                 <div
@@ -243,7 +244,7 @@
                   data-app-id="gestion-humana"
                   data-app-name="Gestion Humana"
                   role="group"
-                  aria-label="Gestión humana: pasa el cursor o usa tab para ver Gestión humana y Contratista"
+                  aria-label="Gestión humana: pasa el cursor o usa tab para ver Gestión humana, Contratista, Focales Bienestar y Administración GH"
                   tabindex="0"
                 >
                   <span class="moduleTileIcon" aria-hidden="true">
@@ -251,10 +252,12 @@
                   </span>
                   <span class="moduleTileName">Gestión humana</span>
                   <span class="moduleTileDesc">Personal activo, permisos, eventos, beneficios, EPS y tableros de talento.</span>
-                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Gestión humana y Contratista.</p>
+                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Gestión humana, Contratista, Focales Bienestar y Administración GH.</p>
                   <div class="moduleTileActions">
                     <a class="moduleTileBtn" data-program-id="gestion-humana" href="http://192.168.20.205:5000/login">Gestión humana</a>
                     <a class="moduleTileBtn" data-program-id="contratista" href="http://192.168.20.205:8009/login">Contratista</a>
+                    <a class="moduleTileBtn" data-program-id="focales-bienestar" href="http://192.168.20.205:3020/">Focales Bienestar</a>
+                    <a class="moduleTileBtn" data-program-id="administracion-gh" href="http://192.168.20.205:5005/admin">Administración GH</a>
                   </div>
                 </div>
                 <div
@@ -262,7 +265,7 @@
                   data-app-id="logistica"
                   data-app-name="Logistica"
                   role="group"
-                  aria-label="Logística: pasa el cursor o usa tab para ver Desposte, Inventarios, App Logística, Rendimientos y Lenguas"
+                  aria-label="Logística: pasa el cursor o usa tab para ver Desposte, Inventarios, App Logística, Rendimientos y Despacho de lenguas"
                   tabindex="0"
                 >
                   <span class="moduleTileIcon" aria-hidden="true">
@@ -270,13 +273,13 @@
                   </span>
                   <span class="moduleTileName">Logística</span>
                   <span class="moduleTileDesc">Rutas, despachos, trazabilidad y movimiento de producto en frío.</span>
-                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Desposte, Inventarios, App Logística, Rendimientos y Lenguas.</p>
+                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Desposte, Inventarios, App Logística, Rendimientos y Despacho de lenguas.</p>
                   <div class="moduleTileActions">
                     <a class="moduleTileBtn" data-program-id="desposte" href="http://192.168.20.205:8004/login">Desposte</a>
                     <a class="moduleTileBtn" data-program-id="inventarios" href="http://192.168.20.205:8501/">Inventarios</a>
                     <a class="moduleTileBtn" data-program-id="app-logistica" href="http://192.168.20.205:8088/login.php">App Logística</a>
                     <a class="moduleTileBtn" data-program-id="rendimientos" href="http://192.168.20.205:8090/" data-requires-pin="rendimientos">Rendimientos</a>
-                    <a class="moduleTileBtn" data-program-id="lenguas" href="http://192.168.20.205:8005/">Lenguas</a>
+                    <a class="moduleTileBtn" data-program-id="despacho-lenguas" href="http://192.168.20.205:8005/">Despacho de lenguas</a>
                   </div>
                 </div>
                 <div
@@ -284,7 +287,7 @@
                   data-app-id="calidad"
                   data-app-name="Calidad"
                   role="group"
-                  aria-label="Calidad: pasa el cursor o usa tab para ver Canales y Colbeef-Ops"
+                  aria-label="Calidad: pasa el cursor o usa tab para ver Canales, Colbeef-Ops e Inventario de lenguas"
                   tabindex="0"
                 >
                   <span class="moduleTileIcon" aria-hidden="true">
@@ -296,10 +299,11 @@
                   </span>
                   <span class="moduleTileName">Calidad</span>
                   <span class="moduleTileDesc">Gestión de procesos, registros y controles de calidad en planta.</span>
-                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Canales y Colbeef-Ops.</p>
+                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Canales, Colbeef-Ops e Inventario de lenguas.</p>
                   <div class="moduleTileActions">
                     <a class="moduleTileBtn" data-program-id="canales" href="http://192.168.20.205:8006/login">Canales</a>
                     <a class="moduleTileBtn" data-program-id="colbeef-ops" href="http://192.168.20.205:8081">Colbeef-Ops</a>
+                    <a class="moduleTileBtn" data-program-id="lenguas" href="http://192.168.20.205:8007/">Inventario de lenguas</a>
                   </div>
                 </div>
                 <div
@@ -307,7 +311,7 @@
                   data-app-id="tesoreria-cartera"
                   data-app-name="Tesorería y cartera"
                   role="group"
-                  aria-label="Tesorería y cartera: pasa el cursor o usa tab para ver Pago proveedores"
+                  aria-label="Tesorería y cartera: pasa el cursor o usa tab para ver Pago proveedores o Gestión cartera"
                   tabindex="0"
                 >
                   <span class="moduleTileIcon" aria-hidden="true">
@@ -319,9 +323,10 @@
                   </span>
                   <span class="moduleTileName">Tesorería y cartera</span>
                   <span class="moduleTileDesc">Accesos para la gestión de pagos, proveedores y cartera.</span>
-                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Pago proveedores.</p>
+                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Pago proveedores y Gestión cartera.</p>
                   <div class="moduleTileActions">
                     <a class="moduleTileBtn" data-program-id="pago-proveedores" href="http://192.168.20.205:8100/">Pago proveedores</a>
+                    <a class="moduleTileBtn" data-program-id="gestion-cartera" href="http://192.168.20.205:8765/">Gestión cartera</a>
                   </div>
                 </div>
                 <div
@@ -350,7 +355,7 @@
                   data-app-id="power-bi"
                   data-app-name="Power BI"
                   role="group"
-                  aria-label="Power BI: pasa el cursor o usa tab para ver Datos y cifras Colbeef, Control PQRS y Analyzer"
+                  aria-label="Power BI: pasa el cursor o usa tab para ver Datos y cifras Colbeef, Control PQRS, Analyzer y Agent Bull"
                   tabindex="0"
                 >
                   <span class="moduleTileIcon" aria-hidden="true">
@@ -378,6 +383,10 @@
                       data-program-id="analyzer"
                       href="http://192.168.20.205:9030/analyzer"
                       >Analyzer</a>
+                    <a
+                      class="moduleTileBtn"
+                      href="http://192.168.20.205:8017/"
+                      >Agent Bull</a>
                   </div>
                 </div>
               </div>
@@ -646,6 +655,7 @@
               <div class="searchModal-gestionHumanaActions">
                 <a class="searchModal-link" href="http://192.168.100.241:5001/" data-search="control operativo planta beneficio faena proceso">Control operativo</a>
                 <a class="searchModal-link" href="http://192.168.20.205:3050/" data-search="control operativo validador od validacion validación 3050">Validador OD</a>
+                <a class="searchModal-link" href="http://192.168.20.205:5175/ingresar" data-search="control operativo inv controller inventario 5175">Inv Controller</a>
               </div>
             </div>
           </li>
@@ -663,6 +673,16 @@
                   href="http://192.168.20.205:8009/login"
                   data-search="contratista gestion humana gh rrhh 8009 login"
                   >Contratista</a>
+                <a
+                  class="searchModal-link"
+                  href="http://192.168.20.205:3020/"
+                  data-search="focales bienestar gestion humana gh 3020"
+                  >Focales Bienestar</a>
+                <a
+                  class="searchModal-link"
+                  href="http://192.168.20.205:5005/admin"
+                  data-search="administracion administrador gestion humana gh 5005"
+                  >Administración GH</a>
               </div>
             </div>
           </li>
@@ -694,8 +714,8 @@
                 <a
                   class="searchModal-link"
                   href="http://192.168.20.205:8005/"
-                  data-search="logistica lenguas app"
-                  >Lenguas</a>
+                  data-search="logistica despacho lenguas app 8005"
+                  >Despacho de lenguas</a>
               </div>
             </div>
           </li>
@@ -713,6 +733,11 @@
                   href="http://192.168.20.205:8081"
                   data-search="calidad colbeef ops operaciones calidad planta"
                   >Colbeef-Ops</a>
+                <a
+                  class="searchModal-link"
+                  href="http://192.168.20.205:8007/"
+                  data-search="calidad inventario lenguas app 8007"
+                  >Inventario de lenguas</a>
               </div>
             </div>
           </li>
@@ -725,6 +750,11 @@
                   href="http://192.168.20.205:8100/"
                   data-search="tesoreria tesorería cartera pago pagos proveedores 8100"
                   >Pago proveedores</a>
+                <a
+                  class="searchModal-link"
+                  href="http://192.168.20.205:8765/"
+                  data-search="tesoreria tesorería cartera gestion gestión 8765"
+                  >Gestión cartera</a>
               </div>
             </div>
           </li>
@@ -764,6 +794,11 @@
                   href="http://192.168.20.205:9030/analyzer"
                   data-search="power bi analyzer analizador reportes dashboards 9030"
                   >Analyzer</a>
+                <a
+                  class="searchModal-link"
+                  href="http://192.168.20.205:8017/"
+                  data-search="power bi agent bull agente dashboards reportes 8017"
+                  >Agent Bull</a>
               </div>
             </div>
           </li>
@@ -940,10 +975,13 @@
                 <option value="control-operativo">Control operativo (módulo)</option>
                 <option value="control-operativo-app">Control operativo (aplicación)</option>
                 <option value="validador-od">Validador OD</option>
+                <option value="inv-controller">Inv Controller</option>
               </optgroup>
               <optgroup label="Gestión humana">
                 <option value="gestion-humana">Gestión humana</option>
                 <option value="contratista">Contratista</option>
+                <option value="focales-bienestar">Focales Bienestar</option>
+                <option value="administracion-gh">Administración GH</option>
               </optgroup>
               <optgroup label="Logística">
                 <option value="logistica">Logística (módulo)</option>
@@ -951,16 +989,18 @@
                 <option value="inventarios">Inventarios</option>
                 <option value="app-logistica">App Logística</option>
                 <option value="rendimientos">Rendimientos</option>
-                <option value="lenguas">Lenguas</option>
+                <option value="lenguas-8005">Despacho de lenguas</option>
               </optgroup>
               <optgroup label="Calidad">
                 <option value="calidad">Calidad (módulo)</option>
                 <option value="canales">Canales</option>
                 <option value="colbeef-ops">Colbeef-Ops</option>
+                <option value="lenguas">Inventario de lenguas</option>
               </optgroup>
               <optgroup label="Tesorería y cartera">
                 <option value="tesoreria-cartera">Tesorería y cartera (módulo)</option>
                 <option value="pago-proveedores">Pago proveedores</option>
+                <option value="gestion-cartera">Gestión cartera</option>
               </optgroup>
               <optgroup label="Administrativo">
                 <option value="administrativo">Administrativo (módulo)</option>
@@ -972,6 +1012,7 @@
                 <option value="datos-cifras">Datos y cifras Colbeef</option>
                 <option value="control-pqrs">Control PQRS</option>
                 <option value="analyzer">Analyzer</option>
+                <option value="agent-bull">Agent Bull</option>
               </optgroup>
               <option value="otro">Otro / no listado</option>
             </select>
