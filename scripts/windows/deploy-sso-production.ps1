@@ -256,9 +256,8 @@ Invoke-Checked "Migrar Focales Bienestar" {
     npm --prefix (Join-Path $Root "Focales_Bienestar\backend") exec -- prisma migrate deploy
 }
 
-Invoke-Checked "Activar cliente SSO de Planner" {
-    php (Join-Path $laravel "artisan") portal:sso-client planner-controller `
-        --application=planner-controller --callback-path=/auth/sso/workcolbeef --activate-only
+Invoke-Checked "Activar clientes SSO centrales" {
+    & (Join-Path $suite "scripts\windows\register-sso-clients.ps1") -Root $Root -Apply -ActivateOnly
 }
 
 if (-not $SkipRestart) {

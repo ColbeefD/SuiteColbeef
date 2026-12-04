@@ -1,5 +1,9 @@
 # Despliegue SSO en Windows
 
+Para el corte a producción usa primero
+[`GO_LIVE_PRODUCCION.md`](GO_LIVE_PRODUCCION.md). Este documento detalla el
+mecanismo técnico del orquestador.
+
 Este procedimiento actualiza la suite en `192.168.20.205`, aplica migraciones,
 reinicia los procesos administrados y sincroniza los usuarios con sus roles
 locales. No guarda contraseñas ni secretos en Git.
@@ -9,27 +13,21 @@ locales. No guarda contraseñas ni secretos en Git.
 1. Todos los repositorios deben existir bajo `C:\Users\USUARIO\Documents` y no
    tener cambios locales.
 2. Cada aplicación debe conservar su `.env` de producción.
-3. En `Suite\laravel\.env`, configurar un secreto aleatorio diferente para cada
-   variable `*_PROVISIONING_SECRET`. El mismo valor debe estar como
-   `WORKCOLBEEF_PROVISIONING_SECRET` en la aplicación correspondiente.
-4. Configurar:
-
-   ```dotenv
-   WORKCOLBEEF_ALLOW_PRODUCTION_REPROVISION=true
-   PLANNER_CONTROLLER_PROVISIONING_URL=http://127.0.0.1:4173/api/internal/workcolbeef/users/sync
-   PLANNER_CONTROLLER_PROVISIONING_SECRET=secreto-aleatorio-de-64-caracteres
-   ```
-
-5. Registrar una sola vez el cliente de Planner y copiar el secreto mostrado a
-   `planner_controller\.env` como `WORKCOLBEEF_SSO_CLIENT_SECRET`:
+3. Genera secretos de aprovisionamiento:
 
    ```powershell
-   cd C:\Users\USUARIO\Documents\Suite\laravel
-   php artisan portal:sso-client planner-controller planner-controller `
-       http://192.168.20.205:4173 --name="Planner Controller"
+   powershell -NoProfile -ExecutionPolicy Bypass `
+     -File scripts\windows\prepare-production-secrets.ps1
    ```
 
-6. Confirmar que existe un respaldo externo reciente de las bases de datos de
+4. Registra o activa los 15 clientes SSO:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass `
+     -File scripts\windows\register-sso-clients.ps1 -Apply
+   ```
+
+5. Confirmar que existe un respaldo externo reciente de las bases de datos de
    las aplicaciones. El orquestador siempre crea además un respaldo fechado de
    la base central de WorkColbeef antes de migrar.
 
