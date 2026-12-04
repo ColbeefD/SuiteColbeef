@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "source": "Pago Proveedores local de prueba",
+  "users": [
+    {
+      "email": "coordinacion.tesoreria@colbeef.com",
+      "username": "coordinacion.tesoreria@colbeef.com",
+      "name": "Viviana Andrea Pineda Triana",
+      "applications": ["pago-proveedores"],
+      "accounts": [
+        {
+          "application": "pago-proveedores",
+          "local_id": "1",
+          "role": "admin",
+          "permissions": {}
+        }
+      ]
+    }
+  ],
+  "unmatched": []
+}

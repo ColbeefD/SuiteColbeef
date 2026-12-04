@@ -278,7 +278,7 @@
                     <a class="moduleTileBtn" data-program-id="desposte" href="http://192.168.20.205:8004/login">Desposte</a>
                     <a class="moduleTileBtn" data-program-id="inventarios" href="http://192.168.20.205:8501/">Inventarios</a>
                     <a class="moduleTileBtn" data-program-id="app-logistica" href="http://192.168.20.205:8088/login.php">App Logística</a>
-                    <a class="moduleTileBtn" data-program-id="rendimientos" href="http://192.168.20.205:8090/" data-requires-pin="rendimientos">Rendimientos</a>
+                    <a class="moduleTileBtn" data-program-id="rendimientos" href="http://192.168.20.205:8090/">Rendimientos</a>
                     <a class="moduleTileBtn" data-program-id="despacho-lenguas" href="http://192.168.20.205:8005/">Despacho de lenguas</a>
                   </div>
                 </div>
@@ -385,6 +385,7 @@
                       >Analyzer</a>
                     <a
                       class="moduleTileBtn"
+                      data-program-id="agent-bull"
                       href="http://192.168.20.205:8017/"
                       >Agent Bull</a>
                   </div>
@@ -420,30 +421,48 @@
               <div class="settingsPanels">
                 <div class="settingsPanel is-visible" role="tabpanel" id="panel-usuarios" aria-labelledby="tab-usuarios">
                   <article class="settingsCard">
-                    <h3 class="settingsCardTitle">Usuarios y permisos</h3>
-                    <p class="fieldHint">Crea cuentas individuales y define qué programas puede abrir cada persona.</p>
-                    <form id="portalUserForm" class="portalAdminForm">
-                      <input type="hidden" id="portalUserId" />
-                      <div class="fieldGrid">
-                        <label class="field"><span class="fieldLabel">Usuario</span><input class="fieldControl" id="portalUserUsername" required maxlength="100" /></label>
-                        <label class="field"><span class="fieldLabel">Nombre completo</span><input class="fieldControl" id="portalUserName" required maxlength="255" /></label>
-                        <label class="field"><span class="fieldLabel">Correo</span><input class="fieldControl" id="portalUserEmail" type="email" required maxlength="255" /></label>
-                        <label class="field"><span class="fieldLabel">Contraseña</span><input class="fieldControl" id="portalUserPassword" type="password" minlength="8" placeholder="Obligatoria al crear" /></label>
-                        <label class="field"><span class="fieldLabel">Rol</span><select class="fieldControl" id="portalUserRole"><option value="user">Usuario</option><option value="admin">Administrador TI</option></select></label>
-                        <label class="field"><span class="fieldLabel">Estado</span><select class="fieldControl" id="portalUserActive"><option value="1">Activo</option><option value="0">Inactivo</option></select></label>
-                        <label class="field"><span class="fieldLabel">Departamento</span><input class="fieldControl" id="portalUserDepartment" maxlength="120" /></label>
-                        <label class="field"><span class="fieldLabel">Cargo</span><input class="fieldControl" id="portalUserJobTitle" maxlength="120" /></label>
+                    <div class="portalUsersHeading">
+                      <div>
+                        <h3 class="settingsCardTitle">Usuarios y permisos</h3>
+                        <p class="fieldHint">Busca personas y define qué programas puede abrir cada una.</p>
                       </div>
-                      <fieldset class="portalPermissions">
-                        <legend>Programas permitidos</legend>
-                        <div id="portalPermissionList" class="portalPermissionList"></div>
-                      </fieldset>
-                      <p id="portalUserFormStatus" class="fieldHint" aria-live="polite"></p>
-                      <div class="portalAdminActions">
-                        <button type="button" class="adminAccessModal-btn adminAccessModal-btn--ghost" id="portalUserCancelEdit">Limpiar</button>
-                        <button type="submit" class="adminAccessModal-btn adminAccessModal-btn--primary">Guardar usuario</button>
+                      <button type="button" class="adminAccessModal-btn adminAccessModal-btn--primary" id="portalUserCreate">+ Crear usuario</button>
+                    </div>
+                    <div class="portalUsersToolbar">
+                      <label class="portalUserSearch">
+                        <span class="srOnly">Buscar usuarios</span>
+                        <input class="fieldControl" id="portalUserSearch" type="search" placeholder="Buscar por nombre, usuario, correo, departamento o cargo…" autocomplete="off" />
+                      </label>
+                      <span id="portalUsersResultCount" class="fieldHint" aria-live="polite"></span>
+                    </div>
+                    <dialog id="portalUserDialog" class="portalUserDialog" aria-labelledby="portalUserDialogTitle">
+                      <div class="portalUserDialogHeader">
+                        <h4 id="portalUserDialogTitle">Crear usuario</h4>
+                        <button type="button" class="portalUserDialogClose" id="portalUserDialogClose" aria-label="Cerrar">×</button>
                       </div>
-                    </form>
+                      <form id="portalUserForm" class="portalAdminForm">
+                        <input type="hidden" id="portalUserId" />
+                        <div class="fieldGrid">
+                          <label class="field"><span class="fieldLabel">Usuario</span><input class="fieldControl" id="portalUserUsername" required maxlength="100" placeholder="Se completa con el correo corporativo" /></label>
+                          <label class="field"><span class="fieldLabel">Nombre completo</span><input class="fieldControl" id="portalUserName" required maxlength="255" /></label>
+                          <label class="field"><span class="fieldLabel">Correo (opcional)</span><input class="fieldControl" id="portalUserEmail" type="email" maxlength="255" placeholder="El correo corporativo también será el usuario" /></label>
+                          <label class="field"><span class="fieldLabel">Contraseña</span><input class="fieldControl" id="portalUserPassword" type="password" minlength="8" placeholder="Obligatoria al crear" /></label>
+                          <label class="field"><span class="fieldLabel">Rol</span><select class="fieldControl" id="portalUserRole"><option value="user">Usuario</option><option value="admin">Administrador TI</option></select></label>
+                          <label class="field"><span class="fieldLabel">Estado</span><select class="fieldControl" id="portalUserActive"><option value="1">Activo</option><option value="0">Inactivo</option></select></label>
+                          <label class="field"><span class="fieldLabel">Departamento</span><input class="fieldControl" id="portalUserDepartment" maxlength="120" /></label>
+                          <label class="field"><span class="fieldLabel">Cargo</span><input class="fieldControl" id="portalUserJobTitle" maxlength="120" /></label>
+                        </div>
+                        <fieldset class="portalPermissions">
+                          <legend>Programas permitidos</legend>
+                          <div id="portalPermissionList" class="portalPermissionList"></div>
+                        </fieldset>
+                        <p id="portalUserFormStatus" class="fieldHint" aria-live="polite"></p>
+                        <div class="portalAdminActions">
+                          <button type="button" class="adminAccessModal-btn adminAccessModal-btn--ghost" id="portalUserCancelEdit">Cancelar</button>
+                          <button type="submit" class="adminAccessModal-btn adminAccessModal-btn--primary">Guardar usuario</button>
+                        </div>
+                      </form>
+                    </dialog>
                     <div id="portalUsersList" class="portalAdminList" aria-live="polite"></div>
                   </article>
                 </div>
@@ -681,7 +700,7 @@
                 <a
                   class="searchModal-link"
                   href="http://192.168.20.205:5005/admin"
-                  data-search="administracion administrador gestion humana gh 5005"
+                  data-search="administracion administrador gestion humana gh facecol 5005"
                   >Administración GH</a>
               </div>
             </div>
@@ -709,7 +728,6 @@
                   class="searchModal-link"
                   href="http://192.168.20.205:8090/"
                   data-search="rendimientos logistica 8090"
-                  data-requires-pin="rendimientos"
                   >Rendimientos</a>
                 <a
                   class="searchModal-link"
@@ -846,35 +864,6 @@
           <div class="adminAccessModal-actions">
             <button type="button" class="adminAccessModal-btn adminAccessModal-btn--ghost" id="adminAccessCancel">Cancelar</button>
             <button type="submit" class="adminAccessModal-btn adminAccessModal-btn--primary" id="adminAccessSubmit">Entrar</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <div id="powerBiPinModal" class="pinModal" hidden aria-hidden="true">
-      <div class="pinModal-backdrop" id="powerBiPinBackdrop" tabindex="-1"></div>
-      <div class="pinModal-dialog" role="dialog" aria-modal="true" aria-labelledby="powerBiPinTitle">
-        <button type="button" class="pinModal-close" id="powerBiPinClose" aria-label="Cerrar">&times;</button>
-        <h2 class="pinModal-title" id="powerBiPinTitle">Power BI protegido</h2>
-        <p class="pinModal-intro">Ingresa el PIN para abrir Power BI.</p>
-        <form id="powerBiPinForm" class="pinModal-form" novalidate>
-          <label class="pinModal-field">
-            <span>PIN</span>
-            <input
-              type="password"
-              inputmode="numeric"
-              id="powerBiPinInput"
-              class="pinModal-input"
-              placeholder="•••••••••"
-              minlength="4"
-              autocomplete="one-time-code"
-              required
-            />
-          </label>
-          <p id="powerBiPinError" class="pinModal-error" hidden></p>
-          <div class="pinModal-actions">
-            <button type="button" class="pinModal-btn pinModal-btn--ghost" id="powerBiPinCancel">Cancelar</button>
-            <button type="submit" class="pinModal-btn pinModal-btn--primary" id="powerBiPinSubmit">Entrar</button>
           </div>
         </form>
       </div>

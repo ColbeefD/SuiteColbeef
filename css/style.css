@@ -116,51 +116,49 @@ body {
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(4px, 1.3vw, 10px);
-}
-
-/* Marca WorkColbeef: letras aparecen en orden y se quedan (sin temblor) */
-.word--WorkColbeef {
   align-items: center;
-  gap: clamp(2px, 0.9vw, 8px);
+  justify-content: center;
+  gap: 0;
+  white-space: nowrap;
 }
 
-.letterChar {
-  display: inline-block;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  font-size: clamp(2.4rem, 10vw, 4.2rem);
+/* Marca WorkColbeef: wordmark compacto tipo identidad Colbeef */
+.word--WorkColbeef {
   opacity: 0;
-  transform: translateY(14px);
-  animation: letterReveal 0.42s ease forwards;
-  animation-delay: calc(var(--i) * 0.09s);
+  transform: translate(-50%, 10px);
+  animation: brandReveal 0.55s ease forwards;
 }
 
-.letterChar--work {
-  color: var(--green);
-  text-shadow:
-    0 2px 0 rgba(0, 40, 18, 0.35),
-    0 8px 20px rgba(0, 0, 0, 0.35);
+.wordPart {
+  display: inline-block;
+  font-family: Arial Black, "Arial Narrow", Impact, Haettenschweiler, sans-serif;
+  font-weight: 900;
+  font-stretch: condensed;
+  font-size: clamp(2.7rem, 11.5vw, 4.8rem);
+  line-height: 0.88;
+  letter-spacing: -0.12em;
+  text-transform: none;
 }
 
-.letterChar--colbeef {
-  color: var(--red);
-  text-shadow:
-    0 2px 0 rgba(80, 10, 10, 0.35),
-    0 8px 20px rgba(0, 0, 0, 0.35);
+.wordPart--work {
+  color: #0a5a2e;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
-@keyframes letterReveal {
+.wordPart--colbeef {
+  color: #e31b23;
+  -webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.35);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+@keyframes brandReveal {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate(-50%, 10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate(-50%, 0);
   }
 }
 
@@ -171,12 +169,7 @@ body {
 }
 
 .steak {
-  width: clamp(54px, 14vw, 76px);
-  height: auto;
-  margin-left: clamp(0px, 0.8vw, 8px);
-  flex: 0 0 auto;
-  filter: var(--shadow3d);
-  transform: rotate(8deg);
+  display: none;
 }
 
 /* Ocultar carga visual */
@@ -381,19 +374,15 @@ body {
 
   .word {
     top: 31%;
-    gap: clamp(8px, 1.2vw, 20px);
   }
 
-  .letterChar {
-    font-size: clamp(3.2rem, 7vw, 5.5rem);
+  .wordPart {
+    font-size: clamp(3.5rem, 7.4vw, 6rem);
+    letter-spacing: -0.13em;
   }
 
   .letter {
     height: clamp(115px, 14vh, 190px);
-  }
-
-  .steak {
-    width: clamp(76px, 7vw, 110px);
   }
 
   .loginPanel {
@@ -408,10 +397,10 @@ body {
     animation: none;
   }
 
-  .letterChar {
+  .word--WorkColbeef {
     animation: none;
     opacity: 1;
-    transform: none;
+    transform: translate(-50%, 0);
   }
 
   .loginPanel.is-visible {

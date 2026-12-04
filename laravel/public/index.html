@@ -29,26 +29,15 @@
         <img class="cloud cloud--3" src="img/pantallaCarga/3nube.png" alt="" draggable="false" loading="lazy" />
       </div>
 
-      <!-- Capa 3: Marca WorkColbeef (letras en orden) + chuleta -->
+      <!-- Capa 3: Marca WorkColbeef (wordmark compacto) -->
       <div class="centerStage" aria-hidden="true">
         <div class="word word--WorkColbeef" aria-label="WorkColbeef">
-          <span class="letterChar letterChar--work" style="--i: 0">W</span>
-          <span class="letterChar letterChar--work" style="--i: 1">o</span>
-          <span class="letterChar letterChar--work" style="--i: 2">r</span>
-          <span class="letterChar letterChar--work" style="--i: 3">k</span>
-          <span class="letterChar letterChar--colbeef" style="--i: 4">C</span>
-          <span class="letterChar letterChar--colbeef" style="--i: 5">o</span>
-          <span class="letterChar letterChar--colbeef" style="--i: 6">l</span>
-          <span class="letterChar letterChar--colbeef" style="--i: 7">b</span>
-          <span class="letterChar letterChar--colbeef" style="--i: 8">e</span>
-          <span class="letterChar letterChar--colbeef" style="--i: 9">e</span>
-          <span class="letterChar letterChar--colbeef" style="--i: 10">f</span>
-          <img class="steak" src="img/pantallaCarga/chuleta.png" alt="" draggable="false" loading="eager" />
+          <span class="wordPart wordPart--work">Work</span><span class="wordPart wordPart--colbeef">Colbeef</span>
         </div>
       </div>
 
       <section class="loginPanel" id="loginPanel" aria-labelledby="loginTitle" hidden>
-        <h1 id="loginTitle">Acceso a WorkColbeef</h1>
+        <h1 id="loginTitle">Iniciar sesión</h1>
         <p>Ingresa con la cuenta asignada por Desarrollo y Tecnología.</p>
         <form id="loginForm" novalidate>
           <label class="loginField">
@@ -69,6 +58,23 @@
           </label>
           <p class="loginError" id="loginError" role="alert" hidden></p>
           <button class="loginSubmit" id="loginSubmit" type="submit">Ingresar</button>
+        </form>
+        <form id="changePasswordForm" novalidate hidden>
+          <p>Por seguridad debes cambiar la contraseña temporal antes de continuar.</p>
+          <label class="loginField">
+            <span>Contraseña temporal</span>
+            <input id="currentPassword" type="password" autocomplete="current-password" maxlength="200" required />
+          </label>
+          <label class="loginField">
+            <span>Nueva contraseña</span>
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="200" required />
+          </label>
+          <label class="loginField">
+            <span>Confirmar nueva contraseña</span>
+            <input id="newPasswordConfirmation" type="password" autocomplete="new-password" minlength="8" maxlength="200" required />
+          </label>
+          <p class="loginError" id="changePasswordError" role="alert" hidden></p>
+          <button class="loginSubmit" id="changePasswordSubmit" type="submit">Cambiar contraseña</button>
         </form>
       </section>
 

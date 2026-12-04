@@ -12,8 +12,7 @@
  *   - Accesos recientes → localStorage/sessionStorage según privacidad
  *   - Identidad       → login individual, permisos por programa y SSO
  *   - Acceso admin    → rol Administrador TI (contraseña maestra solo transitoria)
- *   - PIN Power BI     → validado en servidor (cookie HttpOnly)
- *   - PIN Rendimientos → validado en cliente (ver nota en RENDIMIENTOS_PIN)
+ *   - Acceso directo a programas externos; la autorización depende del portal.
  *   - Métricas de uso  → POST /api/stats/event (telemetría no bloqueante)
  *   - Buscador, chat Beef (Gemini) y reporte de bugs/PQR
  *
@@ -455,10 +454,7 @@
   /**
    * Punto único de navegación hacia un programa externo.
    *
-   * Centraliza tres responsabilidades para que cada tarjeta/enlace no las repita:
-   *   1) Interceptar los flujos de PIN (Power BI en servidor, Rendimientos en cliente).
-   *   2) Registrar el acceso reciente (salvo meta.skipRecord).
-   *   3) Emitir la métrica "module_click" antes de abrir el destino.
+   * Centraliza el registro de accesos, la telemetría y la navegación.
    *
    * Valida que href sea http(s) para evitar navegar a esquemas inseguros.
    *
@@ -484,15 +480,6 @@
       return;
     }
 
-    if (meta.pinType === "powerbi") {
-      requirePowerBiPinThenOpen(href, meta);
-      return;
-    }
-    if (meta.pinType === "rendimientos") {
-      requireRendimientosPinThenOpen(href, meta);
-      return;
-    }
-
     if (!meta.skipRecord) {
       recordRecentAccess(buildRecentEntry(meta.label, href, meta.appId, "", meta.programId, meta.programLabel));
     }
@@ -504,9 +491,8 @@
    * Construye el objeto `meta` de un enlace de programa a partir del DOM.
    *
    * Deriva una etiqueta legible ("Módulo · Programa"), el identificador de
-   * programa desde la URL y el tipo de PIN requerido (data-requires-pin o, por
-   * convención, "powerbi" para todo el módulo Power BI). Así navigateToModule()
-   * recibe siempre la misma forma sin importar de qué tarjeta venga el clic.
+   * programa desde la URL. Así navigateToModule() recibe siempre la misma forma
+   * sin importar de qué tarjeta venga el clic.
    *
    * @param {HTMLAnchorElement} el Enlace del programa.
    * @param {string} appId Id del módulo contenedor.
@@ -528,7 +514,7 @@
       applicationSlug: el.getAttribute("data-program-id") || "",
       programId: programIdFromHref(el.getAttribute("href") || label),
       programLabel: label || moduleName || "Módulo",
-      pinType: el.getAttribute("data-requires-pin") === "rendimientos" ? "rendimientos" : appId === "power-bi" ? "powerbi" : ""
+      pinType: ""
     };
   }
 
@@ -814,39 +800,216 @@
     if (field) field.value = value == null ? "" : String(value);
   }
 
-  function renderPortalPermissions(selectedIds) {
+  function syncCorporateUsername() {
+    var email = document.getElementById("portalUserEmail");
+    var username = document.getElementById("portalUserUsername");
+    if (!email || !username) return;
+    var normalized = email.value.trim().toLowerCase();
+    var corporate = /@(colbeef\.com|colbeef\.com\.co)$/i.test(normalized);
+    username.readOnly = corporate;
+    if (corporate) username.value = normalized;
+  }
+
+  function renderPortalPermissions(selectedAccesses) {
     var root = document.getElementById("portalPermissionList");
     if (!root) return;
     root.textContent = "";
     var selected = {};
-    (selectedIds || []).forEach(function (id) {
-      selected[String(id)] = true;
+    (selectedAccesses || []).forEach(function (access) {
+      var id = typeof access === "object" ? access.id : access;
+      selected[String(id)] = typeof access === "object" ? access : {};
     });
+    var groups = {};
     portalAdminApplications.forEach(function (application) {
-      var label = document.createElement("label");
-      label.className = "portalPermissionItem";
+      var moduleName = application.module_name || "Otros";
+      if (!groups[moduleName]) {
+        var section = document.createElement("section");
+        section.className = "portalPermissionGroup";
+        var heading = document.createElement("h5");
+        heading.className = "portalPermissionGroupTitle";
+        heading.textContent = moduleName;
+        var grid = document.createElement("div");
+        grid.className = "portalPermissionGroupGrid";
+        section.appendChild(heading);
+        section.appendChild(grid);
+        root.appendChild(section);
+        groups[moduleName] = grid;
+      }
+
+      var card = document.createElement("article");
+      card.className = "portalPermissionItem";
+      var selection = selected[String(application.id)];
+      var header = document.createElement("label");
+      header.className = "portalPermissionHeader";
       var checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.value = String(application.id);
-      checkbox.checked = !!selected[String(application.id)];
+      checkbox.checked = application.slug === "gestion-humana" || !!selection;
+      checkbox.disabled = application.slug === "gestion-humana";
       checkbox.setAttribute("data-portal-application-id", String(application.id));
       var text = document.createElement("span");
-      text.textContent = application.module_name + " · " + application.name;
-      label.appendChild(checkbox);
-      label.appendChild(text);
-      root.appendChild(label);
+      text.textContent = application.name +
+        (application.slug === "gestion-humana" ? " (acceso general)" : "") +
+        (selection && selection.provisioning_status === "error" ? " · Error de vinculación" : "");
+      header.appendChild(checkbox);
+      header.appendChild(text);
+      card.appendChild(header);
+
+      var settings = document.createElement("div");
+      settings.className = "portalPermissionSettings";
+      if ((application.available_roles || []).length) {
+        var roleLabel = document.createElement("span");
+        roleLabel.className = "portalPermissionFieldLabel";
+        roleLabel.textContent = "Rol en " + application.name;
+        var role = document.createElement("select");
+        role.className = "fieldControl portalPermissionRole";
+        role.setAttribute("data-portal-application-role", String(application.id));
+        role.setAttribute("aria-label", "Rol en " + application.name);
+        (application.available_roles || []).forEach(function (availableRole) {
+          var option = document.createElement("option");
+          option.value = availableRole;
+          option.textContent = availableRole;
+          option.selected = selection && selection.local_role === availableRole;
+          role.appendChild(option);
+        });
+        role.disabled = !checkbox.checked;
+        settings.appendChild(roleLabel);
+        settings.appendChild(role);
+        var permissions = document.createElement("span");
+        permissions.className = "portalPermissionFields";
+        function renderPermissionFields() {
+          permissions.textContent = "";
+          (application.permission_fields || []).forEach(function (field) {
+            if ((field.roles || []).length && !field.roles.includes(role.value)) return;
+            var type = field.type || "select";
+            var options = type === "multiselect"
+              ? (field.options || [])
+              : ((field.options_by_role || {})[role.value] || []);
+            if (type === "select" && !options.length) return;
+            var permission = document.createElement(
+              type === "boolean" ? "input" : (type === "multiselect" ? "div" : "select")
+            );
+            if (type === "boolean") {
+              permission.type = "checkbox";
+              permission.checked = !!(selection && selection.local_permissions &&
+                selection.local_permissions[field.key]);
+            } else if (type === "multiselect") {
+              permission.className = "portalPermissionOptionGrid";
+            } else {
+              permission.className = "fieldControl portalPermissionRole";
+            }
+            permission.setAttribute("data-portal-application-permission", String(application.id));
+            permission.setAttribute("data-permission-key", field.key);
+            permission.setAttribute("data-permission-type", type);
+            permission.setAttribute("aria-label", field.label + " en " + application.name);
+            if (type === "multiselect") {
+              var optionActions = document.createElement("span");
+              optionActions.className = "portalPermissionOptionActions";
+              [["Seleccionar todos", true], ["Limpiar", false]].forEach(function (action) {
+                var actionButton = document.createElement("button");
+                actionButton.type = "button";
+                actionButton.textContent = action[0];
+                actionButton.disabled = !checkbox.checked;
+                actionButton.addEventListener("click", function () {
+                  Array.prototype.forEach.call(
+                    permission.querySelectorAll("input"),
+                    function (option) { option.checked = action[1]; }
+                  );
+                });
+                optionActions.appendChild(actionButton);
+              });
+              permission.appendChild(optionActions);
+            }
+            options.forEach(function (optionValue) {
+              var value = typeof optionValue === "object" ? optionValue.value : optionValue;
+              var optionLabel = typeof optionValue === "object" ? optionValue.label : optionValue;
+              var selectedValue = selection && selection.local_permissions &&
+                selection.local_permissions[field.key];
+              if (type === "multiselect") {
+                var optionRow = document.createElement("label");
+                optionRow.className = "portalPermissionOption";
+                var optionCheckbox = document.createElement("input");
+                optionCheckbox.type = "checkbox";
+                optionCheckbox.value = value;
+                optionCheckbox.checked = Array.isArray(selectedValue) && selectedValue.includes(value);
+                optionCheckbox.disabled = !checkbox.checked;
+                optionRow.appendChild(optionCheckbox);
+                optionRow.appendChild(document.createTextNode(optionLabel));
+                permission.appendChild(optionRow);
+              } else {
+                var permissionOption = document.createElement("option");
+                permissionOption.value = value;
+                permissionOption.textContent = optionLabel;
+                permissionOption.selected = selectedValue === value;
+                permission.appendChild(permissionOption);
+              }
+            });
+            if (type !== "multiselect") permission.disabled = !checkbox.checked;
+            if (type === "boolean") {
+              var permissionLabel = document.createElement("label");
+              permissionLabel.className = "portalPermissionBoolean";
+              permissionLabel.appendChild(permission);
+              permissionLabel.appendChild(document.createTextNode(field.label));
+              permissions.appendChild(permissionLabel);
+              return;
+            }
+            var permissionTitle = document.createElement("span");
+            permissionTitle.className = "portalPermissionFieldLabel";
+            permissionTitle.textContent = field.label;
+            permissions.appendChild(permissionTitle);
+            permissions.appendChild(permission);
+          });
+        }
+        renderPermissionFields();
+        role.addEventListener("change", renderPermissionFields);
+        checkbox.addEventListener("change", function () {
+          role.disabled = !checkbox.checked;
+          settings.hidden = !checkbox.checked;
+          card.classList.toggle("is-selected", checkbox.checked);
+          Array.prototype.forEach.call(
+            permissions.querySelectorAll("select,input,button"),
+            function (permission) { permission.disabled = !checkbox.checked; }
+          );
+        });
+        settings.appendChild(permissions);
+      } else {
+        checkbox.addEventListener("change", function () {
+          card.classList.toggle("is-selected", checkbox.checked);
+        });
+      }
+      settings.hidden = !checkbox.checked;
+      card.classList.toggle("is-selected", checkbox.checked);
+      card.appendChild(settings);
+      groups[moduleName].appendChild(card);
     });
   }
 
   function resetPortalUserForm() {
     var form = document.getElementById("portalUserForm");
     if (form) form.reset();
+    var username = document.getElementById("portalUserUsername");
+    if (username) username.readOnly = false;
     setFieldValue("portalUserId", "");
     setFieldValue("portalUserRole", "user");
     setFieldValue("portalUserActive", "1");
+    var password = document.getElementById("portalUserPassword");
+    if (password) {
+      password.required = true;
+      password.placeholder = "Obligatoria al crear";
+    }
     renderPortalPermissions([]);
     var status = document.getElementById("portalUserFormStatus");
     if (status) status.textContent = "";
+  }
+
+  function openPortalUserDialog() {
+    var dialog = document.getElementById("portalUserDialog");
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+
+  function closePortalUserDialog() {
+    var dialog = document.getElementById("portalUserDialog");
+    if (dialog && dialog.open) dialog.close();
   }
 
   function editPortalUser(user) {
@@ -854,21 +1017,61 @@
     setFieldValue("portalUserUsername", user.username);
     setFieldValue("portalUserName", user.name);
     setFieldValue("portalUserEmail", user.email);
+    syncCorporateUsername();
     setFieldValue("portalUserPassword", "");
+    var password = document.getElementById("portalUserPassword");
+    if (password) {
+      password.required = false;
+      password.placeholder = "Vacía para conservar la actual";
+    }
     setFieldValue("portalUserRole", user.role);
     setFieldValue("portalUserActive", user.is_active ? "1" : "0");
     setFieldValue("portalUserDepartment", user.department);
     setFieldValue("portalUserJobTitle", user.job_title);
-    renderPortalPermissions((user.applications || []).map(function (app) { return app.id; }));
-    var form = document.getElementById("portalUserForm");
-    if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+    renderPortalPermissions(user.applications || []);
+    var title = document.getElementById("portalUserDialogTitle");
+    if (title) title.textContent = "Editar usuario";
+    openPortalUserDialog();
+  }
+
+  function normalizePortalUserSearch(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
   }
 
   function renderPortalUsers() {
     var root = document.getElementById("portalUsersList");
     if (!root) return;
     root.textContent = "";
-    portalAdminUsers.forEach(function (user) {
+    var search = document.getElementById("portalUserSearch");
+    var query = normalizePortalUserSearch(search && search.value);
+    var users = portalAdminUsers.filter(function (user) {
+      if (!query) return true;
+      return normalizePortalUserSearch([
+        user.name,
+        user.username,
+        user.email,
+        user.department,
+        user.job_title
+      ].join(" ")).includes(query);
+    });
+    var count = document.getElementById("portalUsersResultCount");
+    if (count) {
+      count.textContent = users.length === 1
+        ? "1 usuario encontrado"
+        : users.length + " usuarios encontrados";
+    }
+    if (!users.length) {
+      var empty = document.createElement("p");
+      empty.className = "portalUsersEmpty";
+      empty.textContent = "No se encontraron usuarios con ese criterio.";
+      root.appendChild(empty);
+      return;
+    }
+    users.forEach(function (user) {
       var row = document.createElement("div");
       row.className = "portalAdminRow";
       var meta = document.createElement("div");
@@ -876,10 +1079,14 @@
       var name = document.createElement("strong");
       name.textContent = user.name + " · " + (user.role === "admin" ? "Administrador TI" : "Usuario");
       var detail = document.createElement("span");
+      var provisioningErrors = (user.applications || []).filter(function (application) {
+        return application.provisioning_status === "error";
+      }).length;
       detail.textContent =
-        user.username + " · " + user.email + " · " +
+        user.username + " · " + (user.email || "sin correo") + " · " +
         (user.is_active ? "Activo" : "Inactivo") + " · " +
-        (user.applications || []).length + " programa(s)";
+        (user.applications || []).length + " programa(s)" +
+        (provisioningErrors ? " · " + provisioningErrors + " sin vincular" : "");
       var edit = document.createElement("button");
       edit.type = "button";
       edit.className = "portalAdminEditBtn";
@@ -981,10 +1188,32 @@
   function initPortalAdminForms() {
     var userForm = document.getElementById("portalUserForm");
     var userCancel = document.getElementById("portalUserCancelEdit");
+    var userCreate = document.getElementById("portalUserCreate");
+    var userDialog = document.getElementById("portalUserDialog");
+    var userDialogClose = document.getElementById("portalUserDialogClose");
+    var userSearch = document.getElementById("portalUserSearch");
+    var userEmail = document.getElementById("portalUserEmail");
     var applicationForm = document.getElementById("portalApplicationForm");
     var applicationCancel = document.getElementById("portalApplicationCancelEdit");
 
-    if (userCancel) userCancel.addEventListener("click", resetPortalUserForm);
+    if (userCreate) {
+      userCreate.addEventListener("click", function () {
+        resetPortalUserForm();
+        var title = document.getElementById("portalUserDialogTitle");
+        if (title) title.textContent = "Crear usuario";
+        openPortalUserDialog();
+      });
+    }
+    if (userCancel) userCancel.addEventListener("click", closePortalUserDialog);
+    if (userDialogClose) userDialogClose.addEventListener("click", closePortalUserDialog);
+    if (userDialog) {
+      userDialog.addEventListener("close", resetPortalUserForm);
+      userDialog.addEventListener("click", function (event) {
+        if (event.target === userDialog) closePortalUserDialog();
+      });
+    }
+    if (userSearch) userSearch.addEventListener("input", renderPortalUsers);
+    if (userEmail) userEmail.addEventListener("input", syncCorporateUsername);
     if (applicationCancel) applicationCancel.addEventListener("click", resetPortalApplicationForm);
 
     if (userForm) {
@@ -992,9 +1221,37 @@
         event.preventDefault();
         var id = document.getElementById("portalUserId").value;
         var password = document.getElementById("portalUserPassword").value;
-        var applicationIds = Array.prototype.slice.call(
+        var applicationAccesses = Array.prototype.slice.call(
           document.querySelectorAll("[data-portal-application-id]:checked")
-        ).map(function (checkbox) { return Number(checkbox.value); });
+        ).map(function (checkbox) {
+          var applicationId = Number(checkbox.value);
+          var role = document.querySelector(
+            "[data-portal-application-role='" + applicationId + "']"
+          );
+          var permissions = {};
+          Array.prototype.forEach.call(
+            document.querySelectorAll(
+              "[data-portal-application-permission='" + applicationId + "']"
+            ),
+            function (permission) {
+              var type = permission.getAttribute("data-permission-type");
+              var value = permission.value;
+              if (type === "boolean") value = permission.checked;
+              if (type === "multiselect") {
+                value = Array.prototype.map.call(
+                  permission.querySelectorAll("input:checked"),
+                  function (option) { return option.value; }
+                );
+              }
+              permissions[permission.getAttribute("data-permission-key")] = value;
+            }
+          );
+          return {
+            application_id: applicationId,
+            role: role ? role.value : null,
+            permissions: permissions
+          };
+        });
         var payload = {
           username: document.getElementById("portalUserUsername").value.trim(),
           name: document.getElementById("portalUserName").value.trim(),
@@ -1003,7 +1260,7 @@
           is_active: document.getElementById("portalUserActive").value === "1",
           department: document.getElementById("portalUserDepartment").value.trim() || null,
           job_title: document.getElementById("portalUserJobTitle").value.trim() || null,
-          application_ids: applicationIds
+          application_accesses: applicationAccesses
         };
         if (password) payload.password = password;
         var status = document.getElementById("portalUserFormStatus");
@@ -1013,10 +1270,16 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         })
-          .then(function () {
-            resetPortalUserForm();
+          .then(function (data) {
+            var errors = Object.values(data.provisioning_errors || {});
             loadPortalAdminUsers();
-            if (status) status.textContent = "Usuario guardado.";
+            if (errors.length) {
+              if (status) {
+                status.textContent = "Usuario guardado, pero faltó vincular: " + errors.join(" ");
+              }
+              return;
+            }
+            closePortalUserDialog();
           })
           .catch(function (error) {
             if (status) status.textContent = error.message;
@@ -1158,173 +1421,6 @@
           if (pwd) {
             pwd.disabled = false;
             pwd.focus();
-          }
-        });
-    });
-  }
-
-  // --- PIN para Power BI (privacidad) ---
-  var powerBiPinOk = false;
-  var pendingPowerBiHref = null;
-  /**
-   * PIN de Rendimientos validado EN CLIENTE.
-   * ponytail: es una barrera de conveniencia, no de seguridad — el valor es
-   * visible en el fuente. Ceiling conocido: no protege el acceso directo a la
-   * URL. Upgrade path: replicar el flujo de Power BI (validación en servidor
-   * con hash bcrypt + cookie HttpOnly) si se requiere protección real.
-   */
-  var RENDIMIENTOS_PIN = "250626";
-  var RENDIMIENTOS_SECONDARY_PIN = "0101";
-
-  function setPowerBiPinError(msg) {
-    var err = document.getElementById("powerBiPinError");
-    if (!err) return;
-    var hasMsg = !!(msg && String(msg).trim());
-    err.hidden = !hasMsg;
-    err.textContent = hasMsg ? String(msg) : "";
-  }
-
-  function openPowerBiPinModal() {
-    closeSearchModal();
-    closeFeedbackModal();
-    var modal = document.getElementById("powerBiPinModal");
-    if (!modal) return;
-    modal.hidden = false;
-    modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    setPowerBiPinError("");
-    var inp = document.getElementById("powerBiPinInput");
-    if (inp) {
-      inp.value = "";
-      inp.focus();
-    }
-  }
-
-  function closePowerBiPinModal() {
-    var modal = document.getElementById("powerBiPinModal");
-    if (!modal) return;
-    modal.hidden = true;
-    modal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    setPowerBiPinError("");
-    pendingPowerBiHref = null;
-    pendingRecentAccessMeta = null;
-  }
-
-  /**
-   * Difiere la apertura de un informe Power BI hasta validar el PIN en servidor.
-   * Guarda el destino y su meta, y abre el modal; la validación real y la
-   * navegación ocurren al enviar el formulario (initPowerBiPinModal).
-   *
-   * @param {string} href URL del informe Power BI.
-   * @param {object} [meta] Metadatos para telemetría y accesos recientes.
-   */
-  function requirePowerBiPinThenOpen(href, meta) {
-    if (!href || !/^https?:\/\//i.test(String(href))) return;
-    pendingPowerBiHref = href;
-    pendingRecentAccessMeta = meta || null;
-    openPowerBiPinModal();
-  }
-
-  /**
-   * Solicita el PIN de Rendimientos (validación en cliente) y, si es correcto,
-   * registra la métrica/acceso reciente y navega. Ver nota de RENDIMIENTOS_PIN
-   * sobre la limitación de seguridad de este flujo.
-   *
-   * @param {string} href URL de Rendimientos.
-   * @param {object} [meta] Metadatos opcionales.
-   */
-  function requireRendimientosPinThenOpen(href, meta) {
-    if (!href || !/^https?:\/\//i.test(String(href))) return;
-    var pin = window.prompt("Ingresa el PIN para abrir Rendimientos:");
-    if (pin === null) return;
-    var normalizedPin = String(pin).trim();
-    if (normalizedPin !== RENDIMIENTOS_PIN && normalizedPin !== RENDIMIENTOS_SECONDARY_PIN) {
-      window.alert("PIN incorrecto.");
-      return;
-    }
-    closeSettingsView();
-    setActiveMenuByAppId("logistica");
-    meta = meta || { label: "Logística · Rendimientos", appId: "logistica", pinType: "rendimientos" };
-    meta.programId = meta.programId || programIdFromHref(href);
-    meta.programLabel = meta.programLabel || meta.label;
-    sendUsageEvent("module_click", "logistica", meta);
-    recordRecentAccess(buildRecentEntry(meta.label, href, meta.appId, "rendimientos", meta.programId, meta.programLabel));
-    window.location.href = href;
-  }
-
-  function initPowerBiPinModal() {
-    var modal = document.getElementById("powerBiPinModal");
-    var form = document.getElementById("powerBiPinForm");
-    var backdrop = document.getElementById("powerBiPinBackdrop");
-    var closeBtn = document.getElementById("powerBiPinClose");
-    var cancelBtn = document.getElementById("powerBiPinCancel");
-    var submitBtn = document.getElementById("powerBiPinSubmit");
-    var inp = document.getElementById("powerBiPinInput");
-    if (!modal || !form) return;
-
-    function cancelFlow() {
-      closePowerBiPinModal();
-    }
-
-    if (backdrop) backdrop.addEventListener("click", cancelFlow);
-    if (closeBtn) closeBtn.addEventListener("click", cancelFlow);
-    if (cancelBtn) cancelBtn.addEventListener("click", cancelFlow);
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var pin = ((inp && inp.value) || "").trim();
-      if (!pin) {
-        setPowerBiPinError("Ingresa el PIN.");
-        return;
-      }
-      setPowerBiPinError("");
-      if (submitBtn) submitBtn.disabled = true;
-      if (inp) inp.disabled = true;
-
-      fetch("/api/powerbi/pin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ pin: pin })
-      })
-        .then(function (res) {
-          return res.json().then(function (data) {
-            return { res: res, data: data };
-          });
-        })
-        .then(function (out) {
-          var res = out.res;
-          var data = out.data;
-          if (!res.ok) {
-            setPowerBiPinError((data && data.error) || "PIN incorrecto.");
-            return;
-          }
-          powerBiPinOk = true;
-          var href = pendingPowerBiHref;
-          var meta = pendingRecentAccessMeta;
-          closePowerBiPinModal();
-          if (href) {
-            if (meta) {
-              meta.programId = meta.programId || programIdFromHref(href);
-              meta.programLabel = meta.programLabel || meta.label;
-              sendUsageEvent("module_click", "power-bi", meta);
-              recordRecentAccess(buildRecentEntry(meta.label, href, meta.appId, "powerbi", meta.programId, meta.programLabel));
-            } else {
-              sendUsageEvent("module_click", "power-bi", { programId: programIdFromHref(href), programLabel: "Power BI" });
-              recordRecentAccess(buildRecentEntry("Power BI", href, "power-bi", "powerbi", programIdFromHref(href), "Power BI"));
-            }
-            window.location.href = href;
-          }
-        })
-        .catch(function () {
-          setPowerBiPinError("Error de conexión con el servidor.");
-        })
-        .finally(function () {
-          if (submitBtn) submitBtn.disabled = false;
-          if (inp) {
-            inp.disabled = false;
-            inp.focus();
           }
         });
     });
@@ -1915,7 +2011,7 @@
   var DETALLES_POR_TEMA = {
     "Error o fallo": ["Pantalla en blanco", "Mensaje de error visible", "No carga un módulo", "Botón o acción no funciona", "Comportamiento inesperado", "Otro"],
     "Rendimiento o lentitud": ["Carga lenta en general", "Solo un módulo lento", "Proceso bloqueado", "Timeout o cierre de sesión", "Otro"],
-    "Acceso o sesión": ["No puedo iniciar sesión", "Sesión se cierra sola", "Usuario bloqueado", "Contraseña o PIN", "Otro"],
+    "Acceso o sesión": ["No puedo iniciar sesión", "Sesión se cierra sola", "Usuario bloqueado", "Contraseña", "Otro"],
     "Datos o información incorrecta": ["Dato desactualizado", "Dato faltante", "Cálculo incorrecto", "Registro duplicado", "Otro"],
     "Reportes y exportaciones": ["No genera el reporte", "Exportación incompleta", "Formato incorrecto", "Filtros no aplican", "Otro"],
     "Notificaciones o correo": ["Correo no llega", "Notificación duplicada", "Destinatario incorrecto", "Contenido incorrecto", "Otro"],
@@ -2126,17 +2222,7 @@
         }
         if (/^https?:\/\//i.test(href)) {
           var meta = moduleMetaFromLink(a, appId || "");
-          if (appId === "power-bi") {
-            meta.pinType = "powerbi";
-            meta.appId = "power-bi";
-            requirePowerBiPinThenOpen(href, meta);
-          } else if (a.getAttribute("data-requires-pin") === "rendimientos") {
-            meta.pinType = "rendimientos";
-            meta.appId = meta.appId || "logistica";
-            requireRendimientosPinThenOpen(href, meta);
-          } else {
-            navigateToModule(href, meta);
-          }
+          navigateToModule(href, meta);
         } else if (href && href !== "#") {
           window.location.href = href;
         }
@@ -2532,8 +2618,7 @@
         closeSettingsView();
         setActiveMenuByAppId("power-bi");
         var meta = moduleMetaFromLink(el, "power-bi");
-        meta.pinType = "powerbi";
-        requirePowerBiPinThenOpen(href, meta);
+        navigateToModule(href, meta);
       });
     });
   }
@@ -2561,12 +2646,6 @@
         closeSettingsView();
         setActiveMenuByAppId("logistica");
         var meta = moduleMetaFromLink(el, "logistica");
-        if (el.getAttribute("data-requires-pin") === "rendimientos") {
-          if (e && e.preventDefault) e.preventDefault();
-          meta.pinType = "rendimientos";
-          requireRendimientosPinThenOpen(href, meta);
-          return;
-        }
         if (e && e.preventDefault) e.preventDefault();
         navigateToModule(href, meta);
       });
@@ -2839,8 +2918,6 @@
     // Si recargas en la misma pestaña, mantiene el desbloqueo.
     // Si cierras y vuelves a abrir, sessionStorage se pierde y vuelve a pedir contraseña.
     try { hasAdminSession = sessionStorage.getItem(ADMIN_UNLOCKED_KEY) === "1"; } catch (e) {}
-    powerBiPinOk = false;
-
     applySettingsToUI(loadSettings());
     initPortalIdentity();
     initSidebarHover();
@@ -2848,7 +2925,6 @@
     initMenuTracking();
     initControlOperativoNav();
     initPowerBiNav();
-    initPowerBiPinModal();
     initLogisticaNav();
     initGestionHumanaNav();
     initCalidadNav();
@@ -2877,11 +2953,6 @@
       if (am && !am.hidden) {
         closeAdminAccessModal();
         resolvePendingAdminAccess(false);
-        return;
-      }
-      var pm = document.getElementById("powerBiPinModal");
-      if (pm && !pm.hidden) {
-        closePowerBiPinModal();
         return;
       }
       var chatPanel = document.getElementById("colbeefChatPanel");

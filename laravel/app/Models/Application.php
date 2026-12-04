@@ -29,6 +29,15 @@ class Application extends Model
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class)->withTimestamps();
+        return $this->belongsToMany(User::class)
+            ->withPivot([
+                'local_role',
+                'local_permissions',
+                'local_user_id',
+                'provisioning_status',
+                'provisioning_error',
+                'provisioned_at',
+            ])
+            ->withTimestamps();
     }
 }

@@ -84,11 +84,51 @@ class PortalAuthController extends Controller
             ->withCookie($tokens->forgetCookie());
     }
 
+    public function changePassword(
+        Request $request,
+        PortalTokenService $tokens,
+        AuditLogger $audit
+    ): JsonResponse {
+        /** @var User $user */
+        $user = $request->attributes->get('portal_user');
+        $validated = $request->validate([
+            'current_password' => 'required|string|max:200',
+            'password' => 'required|string|min:8|max:200|confirmed',
+        ]);
+
+        if (! Hash::check($validated['current_password'], $user->password)) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'La contraseña temporal no es correcta.',
+            ], 422);
+        }
+        if (Hash::check($validated['password'], $user->password)) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'La nueva contraseña debe ser diferente.',
+            ], 422);
+        }
+
+        $user->password = $validated['password'];
+        $user->must_change_password = false;
+        $user->token_version++;
+        $user->save();
+        $audit->write($request, 'auth.password_changed', $user);
+
+        return response()
+            ->json(['ok' => true, 'authenticated' => true, ...$this->sessionPayload($user)])
+            ->withCookie($tokens->cookie($tokens->issue($user)));
+    }
+
     private function sessionPayload(User $user): array
     {
         $query = Application::query()->where('is_active', true)->orderBy('sort_order');
         if (! $user->isAdmin()) {
-            $query->whereHas('users', fn ($q) => $q->whereKey($user->id));
+            $query->where(function ($query) use ($user) {
+                $query
+                    ->where('slug', 'gestion-humana')
+                    ->orWhereHas('users', fn ($users) => $users->whereKey($user->id));
+            });
         }
 
         return [
@@ -101,8 +141,9 @@ class PortalAuthController extends Controller
                 'department' => $user->department,
                 'job_title' => $user->job_title,
                 'is_admin' => $user->isAdmin(),
+                'must_change_password' => $user->must_change_password,
             ],
-            'applications' => $query->get([
+            'applications' => $user->must_change_password ? [] : $query->get([
                 'slug',
                 'name',
                 'module_slug',

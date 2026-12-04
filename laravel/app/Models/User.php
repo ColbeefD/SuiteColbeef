@@ -18,6 +18,7 @@ class User extends Authenticatable
     protected $attributes = [
         'role' => 'user',
         'is_active' => true,
+        'must_change_password' => false,
         'token_version' => 1,
     ];
 
@@ -33,6 +34,7 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'must_change_password',
         'department',
         'job_title',
         'token_version',
@@ -59,13 +61,23 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'must_change_password' => 'boolean',
             'token_version' => 'integer',
         ];
     }
 
     public function applications(): BelongsToMany
     {
-        return $this->belongsToMany(Application::class)->withTimestamps();
+        return $this->belongsToMany(Application::class)
+            ->withPivot([
+                'local_role',
+                'local_permissions',
+                'local_user_id',
+                'provisioning_status',
+                'provisioning_error',
+                'provisioned_at',
+            ])
+            ->withTimestamps();
     }
 
     public function ssoAuthorizationCodes(): HasMany
@@ -81,7 +93,15 @@ class User extends Authenticatable
     public function canAccessApplication(Application $application): bool
     {
         return $this->is_active
+            && ! $this->must_change_password
             && $application->is_active
-            && ($this->isAdmin() || $this->applications()->whereKey($application->id)->exists());
+            && (
+                $application->slug === 'gestion-humana'
+                || $this->isAdmin()
+                || $this->applications()
+                    ->whereKey($application->id)
+                    ->wherePivotIn('provisioning_status', ['ready', 'not_required'])
+                    ->exists()
+            );
     }
 }

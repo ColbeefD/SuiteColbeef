@@ -7,7 +7,6 @@ use App\Http\Controllers\ChatProxyController;
 use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PortalSsoController;
 use App\Http\Controllers\PortalUserAdminController;
-use App\Http\Controllers\PowerBiPinController;
 use App\Http\Controllers\SsoController;
 use App\Http\Controllers\UsageStatsController;
 use Illuminate\Support\Facades\Route;
@@ -25,10 +24,6 @@ Route::post('/sso/exchange', [PortalSsoController::class, 'exchange'])
 
 Route::post('/chat', [ChatProxyController::class, 'chat']);
 
-Route::get('/powerbi/pin/session', [PowerBiPinController::class, 'session']);
-Route::post('/powerbi/pin', [PowerBiPinController::class, 'verify'])
-    ->middleware('throttle:30,1');
-
 Route::post('/stats/event', [UsageStatsController::class, 'record'])
     ->middleware('throttle:120,1');
 
@@ -36,6 +31,8 @@ Route::post('/bugs/report', [BugReportController::class, 'store'])
     ->middleware('throttle:20,1');
 
 Route::middleware('portal.auth')->group(function () {
+    Route::post('/auth/change-password', [PortalAuthController::class, 'changePassword'])
+        ->middleware('throttle:10,1');
     Route::post('/sso/authorize/{application:slug}', [PortalSsoController::class, 'authorize']);
 
     Route::middleware('portal.admin')->prefix('portal-admin')->group(function () {

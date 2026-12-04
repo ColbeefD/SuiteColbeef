@@ -30,8 +30,11 @@ class BugReportController extends Controller
         'control-operativo' => 'Control operativo (módulo)',
         'control-operativo-app' => 'Control operativo (aplicación)',
         'validador-od' => 'Validador OD',
+        'inv-controller' => 'Inv Controller',
         'gestion-humana' => 'Gestión humana',
         'contratista' => 'Contratista',
+        'focales-bienestar' => 'Focales Bienestar',
+        'administracion-gh' => 'Administración GH',
         'logistica' => 'Logística (módulo)',
         'desposte' => 'Desposte',
         'inventarios' => 'Inventarios',
@@ -52,6 +55,7 @@ class BugReportController extends Controller
         'datos-cifras' => 'Datos y cifras Colbeef',
         'control-pqrs' => 'Control PQRS',
         'analyzer' => 'Analyzer',
+        'agent-bull' => 'Agent Bull',
         'otro' => 'Otro / no listado',
     ];
 

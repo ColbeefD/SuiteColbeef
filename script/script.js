@@ -13,6 +13,12 @@
   var passwordToggle = $("loginPasswordToggle");
   var submitButton = $("loginSubmit");
   var errorEl = $("loginError");
+  var changePasswordForm = $("changePasswordForm");
+  var currentPasswordInput = $("currentPassword");
+  var newPasswordInput = $("newPassword");
+  var newPasswordConfirmationInput = $("newPasswordConfirmation");
+  var changePasswordSubmit = $("changePasswordSubmit");
+  var changePasswordError = $("changePasswordError");
   var nextUrl = screenEl ? screenEl.getAttribute("data-next-url") || "./site.html" : "./site.html";
   var minimumAnimation = new Promise(function (resolve) {
     window.setTimeout(resolve, 900);
@@ -36,7 +42,7 @@
         })
         .then(function (payload) {
           if (!response.ok) {
-            var error = new Error(payload.message || "No fue posible completar la solicitud.");
+            var error = new Error(payload.error || payload.message || "No fue posible completar la solicitud.");
             error.status = response.status;
             error.payload = payload;
             throw error;
@@ -71,11 +77,26 @@
     submitButton.textContent = submitting ? "Verificando…" : "Ingresar";
   }
 
+  function showChangePassword(currentPassword) {
+    if (!loginPanel || !changePasswordForm) return;
+    loginPanel.hidden = false;
+    loginPanel.classList.add("is-visible");
+    if (screenEl) screenEl.classList.add("login-ready");
+    if (loginForm) loginForm.hidden = true;
+    changePasswordForm.hidden = false;
+    if (currentPasswordInput && currentPassword) currentPasswordInput.value = currentPassword;
+    (newPasswordInput || currentPasswordInput).focus();
+  }
+
   function checkSession() {
     return apiRequest("/api/auth/session")
       .then(function (session) {
         return minimumAnimation.then(function () {
           if (session.authenticated) {
+            if (session.user && session.user.must_change_password) {
+              showChangePassword("");
+              return;
+            }
             redirectToPortal();
             return;
           }
@@ -114,7 +135,11 @@
       },
       body: JSON.stringify({ username: username, password: password }),
     })
-      .then(function () {
+      .then(function (session) {
+        if (session.user && session.user.must_change_password) {
+          showChangePassword(password);
+          return;
+        }
         redirectToPortal();
       })
       .catch(function (error) {
@@ -133,6 +158,47 @@
       });
   }
 
+  function handleChangePassword(event) {
+    event.preventDefault();
+    var currentPassword = currentPasswordInput ? currentPasswordInput.value : "";
+    var password = newPasswordInput ? newPasswordInput.value : "";
+    var confirmation = newPasswordConfirmationInput ? newPasswordConfirmationInput.value : "";
+    if (!currentPassword || !password || !confirmation) {
+      changePasswordError.textContent = "Completa todos los campos.";
+      changePasswordError.hidden = false;
+      return;
+    }
+    if (password !== confirmation) {
+      changePasswordError.textContent = "La confirmación no coincide.";
+      changePasswordError.hidden = false;
+      return;
+    }
+    changePasswordError.hidden = true;
+    changePasswordSubmit.disabled = true;
+    changePasswordSubmit.textContent = "Guardando…";
+    apiRequest("/api/auth/change-password", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        current_password: currentPassword,
+        password: password,
+        password_confirmation: confirmation,
+      }),
+    })
+      .then(redirectToPortal)
+      .catch(function (error) {
+        changePasswordError.textContent = error.message || "No fue posible cambiar la contraseña.";
+        changePasswordError.hidden = false;
+      })
+      .finally(function () {
+        changePasswordSubmit.disabled = false;
+        changePasswordSubmit.textContent = "Cambiar contraseña";
+      });
+  }
+
   function togglePassword() {
     if (!passwordInput || !passwordToggle) return;
     var visible = passwordInput.type === "text";
@@ -144,6 +210,7 @@
 
   function init() {
     if (loginForm) loginForm.addEventListener("submit", handleSubmit);
+    if (changePasswordForm) changePasswordForm.addEventListener("submit", handleChangePassword);
     if (passwordToggle) passwordToggle.addEventListener("click", togglePassword);
     checkSession();
   }
