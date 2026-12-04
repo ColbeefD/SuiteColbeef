@@ -118,7 +118,7 @@
         <div class="menuDivider" aria-hidden="true"></div>
 
         <nav class="utilityMenu" id="utilityMenu" aria-label="Herramientas rápidas">
-          <a class="toolItem" href="#" id="settingsOpenBtn" data-tip="Ajustes" aria-label="Ajustes">
+          <a class="toolItem" href="#" id="settingsOpenBtn" data-tip="Administración" aria-label="Administración" hidden>
             <svg class="toolIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
@@ -143,6 +143,11 @@
               <path d="M12 7v3.5M9 5.5l1.2 2M15 5.5l-1.2 2M7 11H5M19 11h-2M7 17H5M19 17h-2" />
             </svg>
           </a>
+          <button class="toolItem portalLogoutBtn" type="button" id="portalLogoutBtn" data-tip="Cerrar sesión" aria-label="Cerrar sesión" hidden>
+            <svg class="toolIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 5H5v14h5M14 8l4 4-4 4M8 12h10" />
+            </svg>
+          </button>
         </nav>
       </aside>
 
@@ -229,9 +234,9 @@
                   <span class="moduleTileDesc">Central operativa para gestionar el flujo de procesos de la planta de beneficio.</span>
                   <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Control operativo, Validador OD e Inv Controller.</p>
                   <div class="moduleTileActions">
-                    <a class="moduleTileBtn" href="http://192.168.100.241:5001/">Control operativo</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:3050/">Validador OD</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:5175/ingresar">Inv Controller</a>
+                    <a class="moduleTileBtn" data-program-id="control-operativo" href="http://192.168.100.241:5001/">Control operativo</a>
+                    <a class="moduleTileBtn" data-program-id="validador-od" href="http://192.168.20.205:3050/">Validador OD</a>
+                    <a class="moduleTileBtn" data-program-id="inv-controller" href="http://192.168.20.205:5175/ingresar">Inv Controller</a>
                   </div>
                 </div>
                 <div
@@ -249,10 +254,10 @@
                   <span class="moduleTileDesc">Personal activo, permisos, eventos, beneficios, EPS y tableros de talento.</span>
                   <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Gestión humana, Contratista, Focales Bienestar y Administración GH.</p>
                   <div class="moduleTileActions">
-                    <a class="moduleTileBtn" href="http://192.168.20.205:5000/login">Gestión humana</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8009/login">Contratista</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:3020/">Focales Bienestar</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:5005/admin">Administración GH</a>
+                    <a class="moduleTileBtn" data-program-id="gestion-humana" href="http://192.168.20.205:5000/login">Gestión humana</a>
+                    <a class="moduleTileBtn" data-program-id="contratista" href="http://192.168.20.205:8009/login">Contratista</a>
+                    <a class="moduleTileBtn" data-program-id="focales-bienestar" href="http://192.168.20.205:3020/">Focales Bienestar</a>
+                    <a class="moduleTileBtn" data-program-id="administracion-gh" href="http://192.168.20.205:5005/admin">Administración GH</a>
                   </div>
                 </div>
                 <div
@@ -270,11 +275,11 @@
                   <span class="moduleTileDesc">Rutas, despachos, trazabilidad y movimiento de producto en frío.</span>
                   <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Desposte, Inventarios, App Logística, Rendimientos y Despacho de lenguas.</p>
                   <div class="moduleTileActions">
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8004/login">Desposte</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8501/">Inventarios</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8088/login.php">App Logística</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8090/" data-requires-pin="rendimientos">Rendimientos</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8005/">Despacho de lenguas</a>
+                    <a class="moduleTileBtn" data-program-id="desposte" href="http://192.168.20.205:8004/login">Desposte</a>
+                    <a class="moduleTileBtn" data-program-id="inventarios" href="http://192.168.20.205:8501/">Inventarios</a>
+                    <a class="moduleTileBtn" data-program-id="app-logistica" href="http://192.168.20.205:8088/login.php">App Logística</a>
+                    <a class="moduleTileBtn" data-program-id="rendimientos" href="http://192.168.20.205:8090/">Rendimientos</a>
+                    <a class="moduleTileBtn" data-program-id="despacho-lenguas" href="http://192.168.20.205:8005/">Despacho de lenguas</a>
                   </div>
                 </div>
                 <div
@@ -296,9 +301,9 @@
                   <span class="moduleTileDesc">Gestión de procesos, registros y controles de calidad en planta.</span>
                   <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Canales, Colbeef-Ops e Inventario de lenguas.</p>
                   <div class="moduleTileActions">
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8006/login">Canales</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8081">Colbeef-Ops</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8007/">Inventario de lenguas</a>
+                    <a class="moduleTileBtn" data-program-id="canales" href="http://192.168.20.205:8006/login">Canales</a>
+                    <a class="moduleTileBtn" data-program-id="colbeef-ops" href="http://192.168.20.205:8081">Colbeef-Ops</a>
+                    <a class="moduleTileBtn" data-program-id="lenguas" href="http://192.168.20.205:8007/">Inventario de lenguas</a>
                   </div>
                 </div>
                 <div
@@ -320,8 +325,8 @@
                   <span class="moduleTileDesc">Accesos para la gestión de pagos, proveedores y cartera.</span>
                   <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Pago proveedores y Gestión cartera.</p>
                   <div class="moduleTileActions">
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8100/">Pago proveedores</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8765/">Gestión cartera</a>
+                    <a class="moduleTileBtn" data-program-id="pago-proveedores" href="http://192.168.20.205:8100/">Pago proveedores</a>
+                    <a class="moduleTileBtn" data-program-id="gestion-cartera" href="http://192.168.20.205:8765/">Gestión cartera</a>
                   </div>
                 </div>
                 <div
@@ -341,8 +346,8 @@
                   <span class="moduleTileDesc">Accesos para la gestión jurídica y administrativa.</span>
                   <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Juricombeef y Contabilidad.</p>
                   <div class="moduleTileActions">
-                    <a class="moduleTileBtn" href="http://192.168.20.205:8010/app/login.html">Juricombeef</a>
-                    <a class="moduleTileBtn" href="http://192.168.20.205:7000/login?next=/">Contabilidad</a>
+                    <a class="moduleTileBtn" data-program-id="juricom" href="http://192.168.20.205:8010/app/login.html">Juricom</a>
+                    <a class="moduleTileBtn" data-program-id="contabilidad" href="http://192.168.20.205:7000/login?next=/">Contabilidad</a>
                   </div>
                 </div>
                 <div
@@ -365,18 +370,22 @@
                   <div class="moduleTileActions">
                     <a
                       class="moduleTileBtn"
+                      data-program-id="datos-cifras"
                       href="https://app.powerbi.com/view?r=eyJrIjoiOTVmN2UwN2QtNDMyYy00NjZlLTlmMWItYzQyNzNmMTFjYTY1IiwidCI6ImRkNGU4NmViLTcyMGEtNGQ4MC1iNjE2LTliOWNmOTU1ODZmNCJ9"
                       >Datos y cifras Colbeef</a>
                     <a
                       class="moduleTileBtn"
+                      data-program-id="control-pqrs"
                       href="https://app.powerbi.com/view?r=eyJrIjoiZmViY2FjN2MtZDk2Yy00YWEwLTg2YjQtZjIxZWRlMjMzYzY2IiwidCI6ImRkNGU4NmViLTcyMGEtNGQ4MC1iNjE2LTliOWNmOTU1ODZmNCJ9"
                       >Control PQRS</a>
                     <a
                       class="moduleTileBtn"
+                      data-program-id="analyzer"
                       href="http://192.168.20.205:9030/analyzer"
                       >Analyzer</a>
                     <a
                       class="moduleTileBtn"
+                      data-program-id="agent-bull"
                       href="http://192.168.20.205:8017/"
                       >Agent Bull</a>
                     <a
@@ -408,7 +417,9 @@
               <h2 class="settingsTitle">Configuración del Sistema</h2>
 
               <div class="settingsTabs" role="tablist" aria-label="Secciones de configuracion">
-                <button type="button" class="settingsTab is-active" role="tab" id="tab-cuenta" aria-selected="true" aria-controls="panel-cuenta" data-tab="cuenta">Mi Cuenta</button>
+                <button type="button" class="settingsTab is-active" role="tab" id="tab-usuarios" aria-selected="true" aria-controls="panel-usuarios" data-tab="usuarios">Usuarios</button>
+                <button type="button" class="settingsTab" role="tab" id="tab-aplicaciones" aria-selected="false" aria-controls="panel-aplicaciones" data-tab="aplicaciones">Aplicaciones</button>
+                <button type="button" class="settingsTab" role="tab" id="tab-cuenta" aria-selected="false" aria-controls="panel-cuenta" data-tab="cuenta">Mi Cuenta</button>
                 <button type="button" class="settingsTab" role="tab" id="tab-preferencias" aria-selected="false" aria-controls="panel-preferencias" data-tab="preferencias">Preferencias</button>
                 <button type="button" class="settingsTab" role="tab" id="tab-notificaciones" aria-selected="false" aria-controls="panel-notificaciones" data-tab="notificaciones">Notificaciones</button>
                 <button type="button" class="settingsTab" role="tab" id="tab-privacidad" aria-selected="false" aria-controls="panel-privacidad" data-tab="privacidad">Privacidad</button>
@@ -417,7 +428,82 @@
               </div>
 
               <div class="settingsPanels">
-                <div class="settingsPanel is-visible" role="tabpanel" id="panel-cuenta" aria-labelledby="tab-cuenta">
+                <div class="settingsPanel is-visible" role="tabpanel" id="panel-usuarios" aria-labelledby="tab-usuarios">
+                  <article class="settingsCard">
+                    <div class="portalUsersHeading">
+                      <div>
+                        <h3 class="settingsCardTitle">Usuarios y permisos</h3>
+                        <p class="fieldHint">Busca personas y define qué programas puede abrir cada una.</p>
+                      </div>
+                      <button type="button" class="adminAccessModal-btn adminAccessModal-btn--primary" id="portalUserCreate">+ Crear usuario</button>
+                    </div>
+                    <div class="portalUsersToolbar">
+                      <label class="portalUserSearch">
+                        <span class="srOnly">Buscar usuarios</span>
+                        <input class="fieldControl" id="portalUserSearch" type="search" placeholder="Buscar por nombre, usuario, correo, departamento o cargo…" autocomplete="off" />
+                      </label>
+                      <span id="portalUsersResultCount" class="fieldHint" aria-live="polite"></span>
+                    </div>
+                    <dialog id="portalUserDialog" class="portalUserDialog" aria-labelledby="portalUserDialogTitle">
+                      <div class="portalUserDialogHeader">
+                        <h4 id="portalUserDialogTitle">Crear usuario</h4>
+                        <button type="button" class="portalUserDialogClose" id="portalUserDialogClose" aria-label="Cerrar">×</button>
+                      </div>
+                      <form id="portalUserForm" class="portalAdminForm">
+                        <input type="hidden" id="portalUserId" />
+                        <div class="fieldGrid">
+                          <label class="field"><span class="fieldLabel">Usuario</span><input class="fieldControl" id="portalUserUsername" required maxlength="100" placeholder="Se completa con el correo corporativo" /></label>
+                          <label class="field"><span class="fieldLabel">Nombre completo</span><input class="fieldControl" id="portalUserName" required maxlength="255" /></label>
+                          <label class="field"><span class="fieldLabel">Correo (opcional)</span><input class="fieldControl" id="portalUserEmail" type="email" maxlength="255" placeholder="El correo corporativo también será el usuario" /></label>
+                          <label class="field"><span class="fieldLabel">Contraseña</span><input class="fieldControl" id="portalUserPassword" type="password" minlength="8" placeholder="Obligatoria al crear" /></label>
+                          <label class="field"><span class="fieldLabel">Rol</span><select class="fieldControl" id="portalUserRole"><option value="user">Usuario</option><option value="admin">Administrador TI</option></select></label>
+                          <label class="field"><span class="fieldLabel">Estado</span><select class="fieldControl" id="portalUserActive"><option value="1">Activo</option><option value="0">Inactivo</option></select></label>
+                          <label class="field"><span class="fieldLabel">Departamento</span><input class="fieldControl" id="portalUserDepartment" maxlength="120" /></label>
+                          <label class="field"><span class="fieldLabel">Cargo</span><input class="fieldControl" id="portalUserJobTitle" maxlength="120" /></label>
+                        </div>
+                        <fieldset class="portalPermissions">
+                          <legend>Programas permitidos</legend>
+                          <div id="portalPermissionList" class="portalPermissionList"></div>
+                        </fieldset>
+                        <p id="portalUserFormStatus" class="fieldHint" aria-live="polite"></p>
+                        <div class="portalAdminActions">
+                          <button type="button" class="adminAccessModal-btn adminAccessModal-btn--ghost" id="portalUserCancelEdit">Cancelar</button>
+                          <button type="submit" class="adminAccessModal-btn adminAccessModal-btn--primary">Guardar usuario</button>
+                        </div>
+                      </form>
+                    </dialog>
+                    <div id="portalUsersList" class="portalAdminList" aria-live="polite"></div>
+                  </article>
+                </div>
+
+                <div class="settingsPanel" role="tabpanel" id="panel-aplicaciones" aria-labelledby="tab-aplicaciones" hidden>
+                  <article class="settingsCard">
+                    <h3 class="settingsCardTitle">Catálogo de aplicaciones</h3>
+                    <p class="fieldHint">Registra programas en módulos existentes. El SSO debe implementarse también en la aplicación destino.</p>
+                    <form id="portalApplicationForm" class="portalAdminForm">
+                      <input type="hidden" id="portalApplicationId" />
+                      <div class="fieldGrid">
+                        <label class="field"><span class="fieldLabel">Identificador</span><input class="fieldControl" id="portalApplicationSlug" required pattern="[a-z0-9-]+" /></label>
+                        <label class="field"><span class="fieldLabel">Nombre</span><input class="fieldControl" id="portalApplicationName" required /></label>
+                        <label class="field"><span class="fieldLabel">Módulo (ID)</span><input class="fieldControl" id="portalApplicationModuleSlug" required pattern="[a-z0-9-]+" /></label>
+                        <label class="field"><span class="fieldLabel">Módulo (nombre)</span><input class="fieldControl" id="portalApplicationModuleName" required /></label>
+                        <label class="field portalAdminWide"><span class="fieldLabel">URL</span><input class="fieldControl" id="portalApplicationUrl" type="url" required /></label>
+                        <label class="field"><span class="fieldLabel">Acceso</span><select class="fieldControl" id="portalApplicationSsoType"><option value="none">Login propio / enlace</option><option value="workcolbeef_code">SSO WorkColbeef</option></select></label>
+                        <label class="field"><span class="fieldLabel">Audience SSO</span><input class="fieldControl" id="portalApplicationAudience" /></label>
+                        <label class="field"><span class="fieldLabel">Orden</span><input class="fieldControl" id="portalApplicationOrder" type="number" min="0" value="100" required /></label>
+                        <label class="field"><span class="fieldLabel">Estado</span><select class="fieldControl" id="portalApplicationActive"><option value="1">Activo</option><option value="0">Inactivo</option></select></label>
+                      </div>
+                      <p id="portalApplicationFormStatus" class="fieldHint" aria-live="polite"></p>
+                      <div class="portalAdminActions">
+                        <button type="button" class="adminAccessModal-btn adminAccessModal-btn--ghost" id="portalApplicationCancelEdit">Limpiar</button>
+                        <button type="submit" class="adminAccessModal-btn adminAccessModal-btn--primary">Guardar aplicación</button>
+                      </div>
+                    </form>
+                    <div id="portalApplicationsList" class="portalAdminList" aria-live="polite"></div>
+                  </article>
+                </div>
+
+                <div class="settingsPanel" role="tabpanel" id="panel-cuenta" aria-labelledby="tab-cuenta" hidden>
                   <article class="settingsCard">
                     <h3 class="settingsCardTitle">Perfil del empleado</h3>
                     <div class="profileRow">
@@ -623,7 +709,7 @@
                 <a
                   class="searchModal-link"
                   href="http://192.168.20.205:5005/admin"
-                  data-search="administracion administrador gestion humana gh 5005"
+                  data-search="administracion administrador gestion humana gh facecol 5005"
                   >Administración GH</a>
               </div>
             </div>
@@ -651,7 +737,6 @@
                   class="searchModal-link"
                   href="http://192.168.20.205:8090/"
                   data-search="rendimientos logistica 8090"
-                  data-requires-pin="rendimientos"
                   >Rendimientos</a>
                 <a
                   class="searchModal-link"
@@ -799,35 +884,6 @@
           <div class="adminAccessModal-actions">
             <button type="button" class="adminAccessModal-btn adminAccessModal-btn--ghost" id="adminAccessCancel">Cancelar</button>
             <button type="submit" class="adminAccessModal-btn adminAccessModal-btn--primary" id="adminAccessSubmit">Entrar</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <div id="powerBiPinModal" class="pinModal" hidden aria-hidden="true">
-      <div class="pinModal-backdrop" id="powerBiPinBackdrop" tabindex="-1"></div>
-      <div class="pinModal-dialog" role="dialog" aria-modal="true" aria-labelledby="powerBiPinTitle">
-        <button type="button" class="pinModal-close" id="powerBiPinClose" aria-label="Cerrar">&times;</button>
-        <h2 class="pinModal-title" id="powerBiPinTitle">Power BI protegido</h2>
-        <p class="pinModal-intro">Ingresa el PIN para abrir Power BI.</p>
-        <form id="powerBiPinForm" class="pinModal-form" novalidate>
-          <label class="pinModal-field">
-            <span>PIN</span>
-            <input
-              type="password"
-              inputmode="numeric"
-              id="powerBiPinInput"
-              class="pinModal-input"
-              placeholder="•••••••••"
-              minlength="4"
-              autocomplete="one-time-code"
-              required
-            />
-          </label>
-          <p id="powerBiPinError" class="pinModal-error" hidden></p>
-          <div class="pinModal-actions">
-            <button type="button" class="pinModal-btn pinModal-btn--ghost" id="powerBiPinCancel">Cancelar</button>
-            <button type="submit" class="pinModal-btn pinModal-btn--primary" id="powerBiPinSubmit">Entrar</button>
           </div>
         </form>
       </div>

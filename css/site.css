@@ -1729,6 +1729,11 @@ body[data-suite-theme="oscuro"] .moduleDetailPlaceholder {
   box-shadow: 0 0 0 3px rgba(8, 77, 38, 0.12), 0 0 0 1px rgba(214, 31, 44, 0.1);
 }
 
+.fieldControl[readonly] {
+  background: var(--row-hover);
+  cursor: not-allowed;
+}
+
 .fieldHint {
   margin: 10px 0 0;
   font-size: 13px;
@@ -2300,8 +2305,7 @@ button.historyItem--action {
   }
 
   .feedbackModal,
-  .adminAccessModal,
-  .powerBiPinModal {
+  .adminAccessModal {
     padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(16px, env(safe-area-inset-bottom, 0px));
   }
 
@@ -2782,6 +2786,323 @@ body[data-suite-theme="oscuro"] .searchModal-dialog {
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
 }
 
+.moduleTile[hidden],
+.moduleTileBtn[hidden],
+.menuItem[hidden],
+.searchModal-link[hidden],
+.toolItem[hidden] {
+  display: none !important;
+}
+
+.portalLogoutBtn {
+  border: 0;
+  background: transparent;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.portalUsersHeading,
+.portalUsersToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.portalUsersHeading .fieldHint {
+  margin-bottom: 0;
+}
+
+.portalUsersToolbar {
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.portalUserSearch {
+  flex: 1 1 360px;
+}
+
+.portalUserDialog {
+  width: min(820px, calc(100% - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+}
+
+.portalUserDialog::backdrop {
+  background: rgba(8, 18, 14, 0.58);
+  backdrop-filter: blur(3px);
+}
+
+.portalUserDialogHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.portalUserDialogHeader h4 {
+  margin: 0;
+}
+
+.portalUserDialogClose {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--input-surface);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.portalUserDialog .portalAdminForm {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.portalUsersEmpty {
+  margin: 0;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+.portalAdminForm {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--input-surface);
+}
+
+.portalAdminWide {
+  grid-column: 1 / -1;
+}
+
+.portalPermissions {
+  margin: 16px 0 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.portalPermissions legend {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.portalPermissionList {
+  display: grid;
+  gap: 14px;
+}
+
+.portalPermissionGroup {
+  display: grid;
+  gap: 8px;
+}
+
+.portalPermissionGroupTitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.portalPermissionGroupGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+}
+
+.portalPermissionItem {
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 0.86rem;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.portalPermissionItem.is-selected {
+  border-color: var(--green);
+  background: var(--row-hover);
+  box-shadow: 0 4px 12px rgba(15, 93, 58, 0.08);
+}
+
+.portalPermissionHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.portalPermissionHeader input {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.portalPermissionSettings {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.portalPermissionRole {
+  width: 100%;
+  min-width: 0;
+}
+
+.portalPermissionFields {
+  display: grid;
+  gap: 6px;
+}
+
+.portalPermissionFieldLabel {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.portalPermissionBoolean {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.portalPermissionOptionGrid {
+  display: grid;
+  gap: 5px;
+  max-height: 190px;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.portalPermissionOptionActions {
+  display: flex;
+  gap: 6px;
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  padding: 4px 0 7px;
+  background: var(--panel);
+}
+
+.portalPermissionOptionActions button {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--green);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.portalPermissionOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  line-height: 1.25;
+}
+
+.portalPermissionOption:hover {
+  background: var(--row-hover);
+}
+
+.portalPermissionOption input {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.portalAdminActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.portalAdminList {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.portalAdminRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.portalAdminRowMeta {
+  min-width: 0;
+}
+
+.portalAdminRowMeta strong,
+.portalAdminRowMeta span {
+  display: block;
+}
+
+.portalAdminRowMeta span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.portalAdminEditBtn {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 11px;
+  color: var(--text);
+  background: var(--row-hover);
+  cursor: pointer;
+}
+
 /* Modal: acceso privado de Ajustes */
 .adminAccessModal {
   position: fixed;
@@ -2956,141 +3277,6 @@ body[data-suite-theme="oscuro"] .searchModal-dialog {
   border: 1px solid var(--green);
   background: var(--green);
   color: #fff;
-}
-
-/* Modal: PIN (Power BI) */
-.pinModal[hidden] {
-  display: none !important;
-}
-
-.pinModal {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: grid;
-  place-items: center;
-}
-
-.pinModal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.35);
-}
-
-.pinModal-dialog {
-  position: relative;
-  width: min(520px, calc(100vw - 32px));
-  background: var(--panel);
-  border: 1px solid rgba(8, 77, 38, 0.25);
-  border-radius: 16px;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
-  padding: 18px 18px 16px;
-}
-
-.pinModal-close {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.pinModal-close:hover {
-  background: var(--row-hover);
-  color: var(--text);
-}
-
-.pinModal-title {
-  margin: 0 0 8px;
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  padding-right: 36px;
-}
-
-.pinModal-intro {
-  margin: 0 0 14px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.pinModal-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.pinModal-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.pinModal-input {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 14px;
-  color: var(--text);
-  background: var(--input-surface);
-  font-family: inherit;
-}
-
-.pinModal-input:focus {
-  outline: none;
-  border-color: rgba(8, 77, 38, 0.45);
-  box-shadow: 0 0 0 3px rgba(8, 77, 38, 0.12);
-}
-
-.pinModal-error {
-  margin: 0;
-  font-size: 13px;
-  color: var(--red);
-}
-
-.pinModal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.pinModal-btn {
-  border-radius: 10px;
-  padding: 10px 16px;
-  font-size: 14px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.pinModal-btn--ghost {
-  border: 1px solid var(--border);
-  background: var(--row-hover);
-  color: var(--text);
-}
-
-.pinModal-btn--primary {
-  border: 1px solid var(--green);
-  background: var(--green);
-  color: #fff;
-}
-
-body[data-suite-theme="oscuro"] .pinModal-dialog {
-  background: var(--green-surface-card, #143222);
-  border-color: var(--green-surface-border, rgba(8, 77, 38, 0.45));
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
 }
 
 .adminAccessModal-btn--primary:hover {

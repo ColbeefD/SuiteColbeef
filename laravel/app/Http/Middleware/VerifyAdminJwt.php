@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\PortalTokenService;
 use Closure;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
@@ -19,8 +20,26 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class VerifyAdminJwt
 {
+    public function __construct(private readonly PortalTokenService $portalTokens)
+    {
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
+        $portalCookie = $request->cookie((string) config('portal_auth.cookie_name'));
+        if ($portalCookie) {
+            $user = $this->portalTokens->userFromRequest($request);
+            if (! $user) {
+                return $this->unauthorized($request);
+            }
+            if (! $user->isAdmin()) {
+                return response()->json(['ok' => false, 'error' => 'Acceso administrativo requerido.'], 403);
+            }
+            $request->attributes->set('portal_user', $user);
+
+            return $next($request);
+        }
+
         $cookieName = (string) config('admin.cookie_name', 'WorkColbeef_admin_token');
         $jwt = $request->cookie($cookieName);
 

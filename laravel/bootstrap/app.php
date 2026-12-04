@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin.jwt' => \App\Http\Middleware\VerifyAdminJwt::class,
+            'portal.auth' => \App\Http\Middleware\VerifyPortalUser::class,
+            'portal.admin' => \App\Http\Middleware\RequirePortalAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -12,8 +12,8 @@
  * Contratos de seguridad relevantes:
  *   - La API key de Gemini (GEMINI_API_KEY) SOLO existe en el servidor; el
  *     navegador nunca la ve: llama a /api/chat y este proxy adjunta la clave.
- *   - La contraseña admin y el PIN de Power BI se guardan como hash bcrypt
- *     codificado en Base64 (ADMIN_PASSWORD_HASH_B64 / POWERBI_PIN_HASH_B64)
+ *   - La contraseña admin se guarda como hash bcrypt codificado en Base64
+ *     (ADMIN_PASSWORD_HASH_B64)
  *     para evitar que el carácter `$` rompa el parseo del .env.
  *   - El acceso admin se materializa como JWT en cookie HttpOnly.
  *
@@ -67,48 +67,6 @@ var ADMIN_COOKIE_NAME = process.env.ADMIN_COOKIE_NAME || "WorkColbeef_admin_toke
 /** Solo true si sirves HTTPS; en http://IP en red local debe ser false o la cookie no se guarda. */
 var COOKIE_SECURE =
   process.env.ADMIN_COOKIE_SECURE === "1" || String(process.env.ADMIN_COOKIE_SECURE || "").toLowerCase() === "true";
-
-/**
- * Resuelve el hash bcrypt del PIN de Power BI (misma estrategia Base64 que el
- * hash admin). Ver loadAdminPasswordHash() para el detalle del "por qué Base64".
- *
- * @returns {string} Hash bcrypt del PIN, o "" si no está configurado.
- */
-function loadPowerBiPinHash() {
-  var b64 = process.env.POWERBI_PIN_HASH_B64;
-  if (b64 && String(b64).trim() !== "") {
-    try {
-      var s = Buffer.from(String(b64).trim(), "base64").toString("utf8");
-      if (s.length >= 50) {
-        return s.trim();
-      }
-    } catch (e) {
-      /* fall through */
-    }
-  }
-  return String(process.env.POWERBI_PIN_HASH || "").trim();
-}
-
-var POWERBI_PIN_HASH = loadPowerBiPinHash();
-function loadSecondaryPinHash() {
-  var defaultB64 = "JDJ5JDEyJGhmSzNnVHg3SkV5eXZQNENLZVlTb3VDQVVSZDQySHlYUS5tVlBRQUZGdkZoOHowcVdTeXBh";
-  var b64 = process.env.SECONDARY_PIN_HASH_B64 || defaultB64;
-  if (b64 && String(b64).trim() !== "") {
-    try {
-      var s = Buffer.from(String(b64).trim(), "base64").toString("utf8");
-      if (s.length >= 50) {
-        return s.trim();
-      }
-    } catch (e) {
-      /* fall through */
-    }
-  }
-  return String(process.env.SECONDARY_PIN_HASH || "").trim();
-}
-
-var SECONDARY_PIN_HASH = loadSecondaryPinHash();
-var POWERBI_PIN_COOKIE = process.env.POWERBI_PIN_COOKIE || "WorkColbeef_powerbi_unlocked";
-var POWERBI_PIN_TTL_MINUTES = parseInt(String(process.env.POWERBI_PIN_TTL_MINUTES || "120"), 10) || 120;
 
 /**
  * Normaliza alias comunes del modelo de Gemini a su nombre canónico.
@@ -422,51 +380,6 @@ app.post("/api/admin/logout", function (req, res) {
 
 app.get("/api/admin/ping", requireAdminJwt, function (req, res) {
   res.json({ ok: true, status: "authenticated" });
-});
-
-app.get("/api/powerbi/pin/session", function (req, res) {
-  var val = req.cookies && req.cookies[POWERBI_PIN_COOKIE];
-  res.json({ ok: true, unlocked: val === "1" });
-});
-
-app.post("/api/powerbi/pin", function (req, res) {
-  if (!POWERBI_PIN_HASH) {
-    res.status(503).json({ ok: false, error: "PIN de Power BI no configurado en servidor." });
-    return;
-  }
-  var pin = req.body && req.body.pin;
-  if (typeof pin !== "string") {
-    res.status(400).json({ ok: false, error: "PIN inválido." });
-    return;
-  }
-  pin = pin.trim();
-  if (pin.length < 4) {
-    res.status(400).json({ ok: false, error: "PIN inválido." });
-    return;
-  }
-  bcrypt
-    .compare(pin, POWERBI_PIN_HASH)
-    .then(function (ok) {
-      if (ok || !SECONDARY_PIN_HASH) return ok;
-      return bcrypt.compare(pin, SECONDARY_PIN_HASH);
-    })
-    .then(function (ok) {
-      if (!ok) {
-        res.status(401).json({ ok: false, error: "PIN incorrecto." });
-        return;
-      }
-      res.cookie(POWERBI_PIN_COOKIE, "1", {
-        httpOnly: true,
-        secure: COOKIE_SECURE,
-        sameSite: "lax",
-        path: "/",
-        maxAge: POWERBI_PIN_TTL_MINUTES * 60 * 1000
-      });
-      res.json({ ok: true, unlocked: true });
-    })
-    .catch(function () {
-      res.status(500).json({ ok: false, error: "No se pudo validar el PIN." });
-    });
 });
 
 app.post("/api/stats/event", function (req, res) {

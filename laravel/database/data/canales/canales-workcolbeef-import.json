@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "source": "Liberación de Canales producción, validada el 28 de octubre de 2026",
+  "users": [
+    {
+      "email": "director.planta@colbeef.com",
+      "username": "director.planta@colbeef.com",
+      "name": "María Filomena Segura Barrera",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "11", "role": "GERENCIA", "permissions": {}}]
+    },
+    {
+      "email": "coordinacion.calidad@colbeef.com",
+      "username": "coordinacion.calidad@colbeef.com",
+      "name": "Yudy Andrea Rubiano Lemus",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "7", "role": "COORD CALIDAD", "permissions": {}}]
+    },
+    {
+      "email": null,
+      "username": "analista.calidad1",
+      "name": "Brayan López",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "5", "role": "CALIDAD", "permissions": {}}]
+    },
+    {
+      "email": null,
+      "username": "analista.calidad2",
+      "name": "Javer Hernández",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "3", "role": "CALIDAD", "permissions": {}}]
+    },
+    {
+      "email": null,
+      "username": "inspector.calidad1",
+      "name": "Pedro Estupiñán",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "13", "role": "CALIDAD", "permissions": {}}]
+    },
+    {
+      "email": null,
+      "username": "inspector.calidad2",
+      "name": "Adriana Buitrago",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "8", "role": "CALIDAD", "permissions": {}}]
+    },
+    {
+      "email": null,
+      "username": "inspector.calidad3",
+      "name": "Jhonatan Arias",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "6", "role": "CALIDAD", "permissions": {}}]
+    },
+    {
+      "email": null,
+      "username": "inspector.calidad4",
+      "name": "Karen Castañeda",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "16", "role": "CALIDAD", "permissions": {}}]
+    },
+    {
+      "email": null,
+      "username": "inspector.calidad5",
+      "name": "Maggaly Oliveros",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "15", "role": "CALIDAD", "permissions": {}}]
+    },
+    {
+      "email": "coordinacion.linea@colbeef.com",
+      "username": "coordinacion.linea@colbeef.com",
+      "name": "Sergio Romero",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "2", "role": "OPERACIONES", "permissions": {}}]
+    },
+    {
+      "email": "coordinacion.subproductos@colbeef.com",
+      "username": "coordinacion.subproductos@colbeef.com",
+      "name": "Marlon Orduz",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "12", "role": "VISTA", "permissions": {}}]
+    },
+    {
+      "email": "aux.operaciones@colbeef.com",
+      "username": "aux.operaciones@colbeef.com",
+      "name": "Pasante Operaciones",
+      "applications": ["canales"],
+      "accounts": [{"application": "canales", "local_id": "14", "role": "VISTA", "permissions": {}}]
+    }
+  ],
+  "unmatched": []
+}

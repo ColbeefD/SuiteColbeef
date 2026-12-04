@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PortalTokenService;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -78,8 +79,17 @@ class AdminAuthController extends Controller
         return response()->json(['ok' => true])->withCookie($cookie);
     }
 
-    public function session(Request $request): JsonResponse
+    public function session(Request $request, PortalTokenService $portalTokens): JsonResponse
     {
+        $portalUser = $portalTokens->userFromRequest($request);
+        if ($portalUser) {
+            return response()->json([
+                'ok' => true,
+                'authenticated' => $portalUser->isAdmin(),
+                'source' => 'portal_user',
+            ]);
+        }
+
         if (!$this->isConfigured()) {
             return response()->json(['ok' => false, 'error' => 'Auth admin no configurada.'], 503);
         }
