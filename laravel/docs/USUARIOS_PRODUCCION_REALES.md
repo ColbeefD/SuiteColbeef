@@ -170,6 +170,10 @@ Estas cuentas sin correo requieren un mapeo manual hacia sus usuarios corporativ
 | 8 | consulta | — | `Operativo` |
 | 9 | gerencia | `gerencia.general@colbeef.com` | `Administrador` |
 
+Portal WorkColbeef: `coordinacion.logistico@colbeef.com` también ve **Rendimientos**
+(permiso de enlace, sin SSO). Migración
+`2026_12_04_000001_grant_rendimientos_to_coordinacion_logistica`.
+
 ## Inv Controller — 19 cuentas
 
 | ID | Nombre | Usuario | Rol | Alcance |
