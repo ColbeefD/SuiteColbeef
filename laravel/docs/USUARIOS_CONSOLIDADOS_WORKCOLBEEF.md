@@ -35,7 +35,7 @@ locales de prueba. No contiene contraseñas ni hashes.
 | Contabilidad | `coordinacion.contabilidad@colbeef.com` | Activo | Inv Controller — contabilidad — local listo |
 | control | `control` | Activo | Inventarios — Consulta — local listo |
 | Coordinacion Desposte | `coordinacion.desposte@colbeef.com` | Activo | Desposte — admin — local listo |
-| COORDINACION LOGISTICA | `coordinacion.logistico@colbeef.com` | Activo | Inv Controller — jefe — local listo<br>Inventarios — Administrador — local listo<br>App Logística — Administrador — local listo<br>Juricom — solicitante — pendiente: sin BD local aislada<br>Contabilidad — lider — local listo |
+| COORDINACION LOGISTICA | `coordinacion.logistico@colbeef.com` | Activo | Inv Controller — jefe — local listo<br>Inventarios — Administrador — local listo<br>App Logística — Administrador — local listo<br>Rendimientos — sin rol — permiso portal<br>Lenguas — supervisor — local listo<br>Juricom — solicitante — pendiente: sin BD local aislada<br>Contabilidad — lider — local listo |
 | desarrollo | `desarrollo2.tecnologia@colbeef.com` | Activo | Inv Controller — admin — local listo |
 | Desarrollo Tecnología | `desarrollo.tecnologia@colbeef.com` | Activo | Desposte — admin — local listo<br>Inventarios — Super Admin — local listo<br>Colbeef-Ops — OPERARIO, 24 formatos — local listo<br>Juricom — proyectos — pendiente: sin BD local aislada |
 | Diego | `lider.proyectos@colbeef.com` | Activo | Juricom — proyectos — pendiente: sin BD local aislada<br>Contabilidad — lider — local listo |

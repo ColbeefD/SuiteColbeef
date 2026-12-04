@@ -83,19 +83,32 @@ Eso:
 6. reinicia servicios;
 7. reprovisiona usuarios y roles.
 
-### 7. Prueba de humo (15 minutos)
+### 7. Contraseñas (obligatorio en producción)
+
+En producción **todos** los usuarios con contraseña temporal deben quedar con
+`must_change_password = true`. Hasta que cambien la clave:
+
+- el portal no entrega aplicaciones;
+- el SSO no abre ningún módulo.
+
+Al crear o resetear usuario desde admin, el portal ya lo marca. Si importas o
+reprovisionas cuentas reales, verifica el flag antes de comunicar accesos.
+La demo local puede desactivarlo; **producción no**.
+
+### 8. Prueba de humo (15 minutos)
 
 | Usuario | Qué validar |
 |---|---|
 | admin TI | entra al portal, ve administración y crea/edita un acceso |
-| `director.controller@colbeef.com` | abre Planner Controller sin login secundario |
+| usuario nuevo / reset | login pide cambio de contraseña; sin SSO hasta completarlo |
+| `director.controller@colbeef.com` | cambia clave si aplica, luego abre Planner sin login secundario |
 | `control.interno@colbeef.com` | entra a Planner como member |
 | `lider.proyectos@colbeef.com` | entra a Planner como member |
 | un usuario Juricom real | abre Juricom por SSO |
 | un usuario Contabilidad | abre Contabilidad por SSO |
 | un usuario sin permiso | no ve el módulo restringido |
 
-### 8. Si algo falla
+### 9. Si algo falla
 
 1. No sigas reprovisionando.
 2. Lee `C:\Users\USUARIO\Documents\.workcolbeef-production\logs\*.err.log`
@@ -138,5 +151,6 @@ Apps sin SSO (solo permiso de portal): Gestión humana, Control operativo, Valid
 - [ ] Simulación del deploy en verde
 - [ ] Puertos viejos liberados
 - [ ] `deploy-sso-production.ps1 -Apply` completado
-- [ ] Pruebas de humo OK
-- [ ] Comunicación a usuarios enviada
+- [ ] Usuarios reales con `must_change_password = true` (salvo los que ya cambiaron)
+- [ ] Pruebas de humo OK (incluye flujo de cambio de contraseña)
+- [ ] Comunicación a usuarios enviada (primera vez: entrar y cambiar clave)
