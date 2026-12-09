@@ -8,7 +8,7 @@
 html,
 body {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -18,10 +18,16 @@ body {
   background: #000;
 }
 
+body.is-changing-password {
+  overflow: auto;
+  overflow-x: hidden;
+}
+
 .screen {
   position: relative;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Mobile-first */
@@ -179,20 +185,24 @@ body {
 
 .loginPanel {
   position: absolute;
-  top: 43%;
+  top: 50%;
   left: 50%;
   z-index: 7;
-  width: min(380px, calc(100% - 32px));
+  width: min(400px, calc(100% - 28px));
+  max-height: calc(100dvh - 24px);
   box-sizing: border-box;
   padding: 22px;
+  overflow-x: hidden;
+  overflow-y: auto;
   border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 20px;
   color: #173222;
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 18px 55px rgba(0, 0, 0, 0.28);
   backdrop-filter: blur(14px);
-  transform: translate(-50%, 16px);
+  transform: translate(-50%, -50%);
   opacity: 0;
+  -webkit-overflow-scrolling: touch;
 }
 
 .loginPanel[hidden] {
@@ -331,10 +341,51 @@ body {
 }
 
 @keyframes loginReveal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 14px));
+  }
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate(-50%, -50%);
   }
+}
+
+.screen.is-changing-password .word {
+  top: 5%;
+}
+
+.screen.is-changing-password .wordPart {
+  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
+}
+
+.loginPanel--change {
+  padding: 16px 18px;
+}
+
+.loginPanel--change h1 {
+  font-size: clamp(1.2rem, 4vw, 1.4rem);
+}
+
+.loginPanel--change .loginField {
+  margin-top: 8px;
+}
+
+.loginPanel--change .loginField input {
+  min-height: 40px;
+  padding: 8px 11px;
+}
+
+.loginPanel--change .loginSubmit {
+  min-height: 42px;
+  margin-top: 12px;
+}
+
+#changePasswordForm > p {
+  margin: 0 0 10px;
+  color: #53645a;
+  font-size: 0.88rem;
+  line-height: 1.4;
 }
 
 /* Desktop/widescreen */
@@ -386,10 +437,49 @@ body {
   }
 
   .loginPanel {
-    top: 46%;
-    padding: 25px 27px;
+    top: 50%;
+    padding: 22px 24px;
   }
 
+  .screen.is-changing-password .word {
+    top: 5%;
+  }
+
+  .screen.is-changing-password .wordPart {
+    font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  }
+
+}
+
+@media (max-height: 780px) {
+  .word {
+    top: 4%;
+  }
+
+  .screen.is-changing-password .word {
+    top: 3%;
+  }
+
+  .wordPart {
+    font-size: clamp(1.45rem, 4vw, 2.3rem);
+  }
+
+  .loginPanel {
+    padding: 14px 16px;
+  }
+
+  .loginField {
+    margin-top: 8px;
+  }
+
+  .loginField input {
+    min-height: 40px;
+  }
+
+  .loginSubmit {
+    min-height: 42px;
+    margin-top: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -406,7 +496,7 @@ body {
   .loginPanel.is-visible {
     animation: none;
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate(-50%, -50%);
   }
 }
 

@@ -41,7 +41,6 @@ class BugReportController extends Controller
         'app-logistica' => 'App Logística',
         'rendimientos' => 'Rendimientos',
         'lenguas' => 'Inventario de lenguas',
-        'lenguas-8005' => 'Despacho de lenguas',
         'calidad' => 'Calidad (módulo)',
         'canales' => 'Canales',
         'colbeef-ops' => 'Colbeef-Ops',

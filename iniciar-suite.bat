@@ -11,6 +11,15 @@ set "SUITE_URL=http://WorkColbeef:8000/"
 
 if /i "%MODE%"=="laravel" goto :run_laravel
 if /i "%MODE%"=="node" goto :run_node
+if /i "%MODE%"=="--auto" goto :run_auto
+goto :run_laravel
+
+:run_auto
+netstat -ano | findstr /R /C:":8000 .*LISTENING" >nul 2>&1
+if %ERRORLEVEL%==0 exit /b 0
+if not exist "laravel\artisan" exit /b 1
+start "WorkColbeef Laravel" /MIN cmd /c "cd /d ""%~dp0laravel"" && php artisan serve --host=0.0.0.0 --port=8000"
+exit /b 0
 
 echo.
 echo =======================================

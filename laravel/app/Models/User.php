@@ -92,16 +92,26 @@ class User extends Authenticatable
 
     public function canAccessApplication(Application $application): bool
     {
-        return $this->is_active
-            && ! $this->must_change_password
-            && $application->is_active
-            && (
-                $application->slug === 'gestion-humana'
-                || $this->isAdmin()
-                || $this->applications()
-                    ->whereKey($application->id)
-                    ->wherePivotIn('provisioning_status', ['ready', 'not_required'])
-                    ->exists()
-            );
+        if (! $this->is_active || $this->must_change_password || ! $application->is_active) {
+            return false;
+        }
+
+        $assigned = $this->applications()->whereKey($application->id)->first();
+        if (! $assigned) {
+            return false;
+        }
+
+        $status = $assigned->pivot->provisioning_status;
+        if ($status === null || $status === 'not_required') {
+            return true;
+        }
+        if ($status !== 'ready') {
+            return false;
+        }
+        if ($application->sso_type !== 'workcolbeef_code') {
+            return true;
+        }
+
+        return filled($assigned->pivot->local_user_id);
     }
 }

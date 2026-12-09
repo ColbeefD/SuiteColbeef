@@ -2789,9 +2789,16 @@ body[data-suite-theme="oscuro"] .searchModal-dialog {
 .moduleTile[hidden],
 .moduleTileBtn[hidden],
 .menuItem[hidden],
+.searchModal-item[hidden],
 .searchModal-link[hidden],
-.toolItem[hidden] {
+.toolItem[hidden],
+.dashboardEmpty[hidden] {
   display: none !important;
+}
+
+.dashboardEmpty {
+  margin: 8px 4px 0;
+  color: var(--muted);
 }
 
 .portalLogoutBtn {

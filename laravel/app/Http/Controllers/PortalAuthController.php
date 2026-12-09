@@ -123,13 +123,27 @@ class PortalAuthController extends Controller
     private function sessionPayload(User $user): array
     {
         $query = Application::query()->where('is_active', true)->orderBy('sort_order');
-        if (! $user->isAdmin()) {
-            $query->where(function ($query) use ($user) {
-                $query
-                    ->where('slug', 'gestion-humana')
-                    ->orWhereHas('users', fn ($users) => $users->whereKey($user->id));
-            });
-        }
+        $query->whereHas('users', function ($users) use ($user) {
+            $users->whereKey($user->id)
+                ->where(function ($pivot) {
+                    $pivot
+                        ->whereNull('application_user.provisioning_status')
+                        ->orWhere('application_user.provisioning_status', 'not_required')
+                        ->orWhere(function ($ready) {
+                            $ready
+                                ->where('application_user.provisioning_status', 'ready')
+                                ->where(function ($local) {
+                                    $local
+                                        ->where('applications.sso_type', '!=', 'workcolbeef_code')
+                                        ->orWhere(function ($sso) {
+                                            $sso
+                                                ->whereNotNull('application_user.local_user_id')
+                                                ->where('application_user.local_user_id', '!=', '');
+                                        });
+                                });
+                        });
+                });
+        });
 
         return [
             'user' => [

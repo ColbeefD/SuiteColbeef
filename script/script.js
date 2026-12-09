@@ -80,12 +80,25 @@
   function showChangePassword(currentPassword) {
     if (!loginPanel || !changePasswordForm) return;
     loginPanel.hidden = false;
-    loginPanel.classList.add("is-visible");
-    if (screenEl) screenEl.classList.add("login-ready");
+    loginPanel.classList.add("is-visible", "loginPanel--change");
+    document.body.classList.add("is-changing-password");
+    if (screenEl) {
+      screenEl.classList.add("login-ready", "is-changing-password");
+    }
     if (loginForm) loginForm.hidden = true;
+    var loginTitle = $("loginTitle");
+    if (loginTitle) loginTitle.textContent = "Cambiar contraseña";
+    var loginIntro = loginPanel.querySelector(":scope > p");
+    if (loginIntro) loginIntro.hidden = true;
     changePasswordForm.hidden = false;
     if (currentPasswordInput && currentPassword) currentPasswordInput.value = currentPassword;
     (newPasswordInput || currentPasswordInput).focus();
+    window.requestAnimationFrame(function () {
+      loginPanel.scrollTop = 0;
+      if (loginPanel.scrollIntoView) {
+        loginPanel.scrollIntoView({ block: "center", inline: "nearest" });
+      }
+    });
   }
 
   function checkSession() {

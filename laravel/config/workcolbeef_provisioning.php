@@ -95,7 +95,7 @@ return [
         ),
         'administracion-gh' => $application(
             'FACECOL',
-            'http://127.0.0.1:4000/internal/workcolbeef/users/sync',
+            'http://127.0.0.1:4005/internal/workcolbeef/users/sync',
             'ADMINISTRADOR,CONTABLE'
         ),
         'focales-bienestar' => $application(

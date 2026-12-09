@@ -159,34 +159,7 @@
       }
     });
 
-    document.querySelectorAll(".moduleTileBtn[data-program-id]").forEach(function (link) {
-      link.hidden = !portalApplicationsBySlug[link.getAttribute("data-program-id")];
-    });
-    document.querySelectorAll(".moduleTile").forEach(function (tile) {
-      tile.hidden = !tile.querySelector(".moduleTileBtn[data-program-id]:not([hidden])");
-    });
-    document.querySelectorAll(".menuItem[data-app-id]").forEach(function (item) {
-      item.hidden = !document.querySelector(
-        '.moduleTile[data-app-id="' + item.getAttribute("data-app-id") + '"]:not([hidden])'
-      );
-    });
-    document.querySelectorAll(".searchModal-link[href]").forEach(function (link) {
-      var href = link.getAttribute("href");
-      var known = null;
-      Object.keys(portalApplicationsBySlug).some(function (slug) {
-        var application = portalApplicationsBySlug[slug];
-        if (application.base_url === href) {
-          known = application;
-          return true;
-        }
-        return false;
-      });
-      if (!known) {
-        link.hidden = true;
-      } else {
-        link.setAttribute("data-program-id", known.slug);
-      }
-    });
+    syncVisibleModules();
 
     var isAdmin = !!(data.user && data.user.is_admin);
     hasAdminSession = isAdmin;
@@ -207,7 +180,55 @@
     renderRecentAccess();
   }
 
+  function syncVisibleModules() {
+    document.querySelectorAll(".moduleTileBtn[data-program-id]").forEach(function (link) {
+      link.hidden = !portalApplicationsBySlug[link.getAttribute("data-program-id")];
+    });
+    document.querySelectorAll(".moduleTile").forEach(function (tile) {
+      tile.hidden = !tile.querySelector(".moduleTileBtn[data-program-id]:not([hidden])");
+    });
+    document.querySelectorAll(".menuItem[data-app-id]").forEach(function (item) {
+      item.hidden = !document.querySelector(
+        '.moduleTile[data-app-id="' + item.getAttribute("data-app-id") + '"]:not([hidden])'
+      );
+    });
+    document.querySelectorAll(".searchModal-link[href]").forEach(function (link) {
+      var href = link.getAttribute("href");
+      var slug = link.getAttribute("data-program-id");
+      var known = (slug && portalApplicationsBySlug[slug]) || null;
+      if (!known) {
+        Object.keys(portalApplicationsBySlug).some(function (appSlug) {
+          var application = portalApplicationsBySlug[appSlug];
+          if (application.base_url === href) {
+            known = application;
+            return true;
+          }
+          return false;
+        });
+      }
+      if (!known) {
+        link.hidden = true;
+      } else {
+        link.hidden = false;
+        link.setAttribute("data-program-id", known.slug);
+      }
+    });
+    document.querySelectorAll(".searchModal-item").forEach(function (item) {
+      item.hidden = !item.querySelector("a.searchModal-link:not([hidden])");
+    });
+    var empty = document.getElementById("dashboardEmpty");
+    if (empty) {
+      empty.hidden = !!document.querySelector(".moduleTile:not([hidden])");
+    }
+  }
+
+  function hideUnauthorizedPrograms() {
+    portalApplicationsBySlug = {};
+    syncVisibleModules();
+  }
+
   function initPortalIdentity() {
+    hideUnauthorizedPrograms();
     var logout = document.getElementById("portalLogoutBtn");
 
     if (logout) {
@@ -220,14 +241,14 @@
 
     portalJsonFetch("/api/auth/session")
       .then(function (data) {
-        if (data.authenticated) {
+        if (data && data.authenticated) {
           applyPortalPermissions(data);
         } else {
-          window.location.replace("/index.html");
+          window.location.replace("./index.html");
         }
       })
       .catch(function () {
-        window.location.replace("/index.html");
+        window.location.replace("./index.html");
       });
   }
 
@@ -238,10 +259,14 @@
       body: JSON.stringify({ next: "/app/dashboard.html" })
     })
       .then(function (data) {
+        if (!data || !data.url) {
+          window.alert("No tienes acceso a este software.");
+          return;
+        }
         window.location.href = data.url;
       })
       .catch(function (error) {
-        window.alert(error.message || "No se pudo abrir la aplicación.");
+        window.alert(error.message || "No tienes acceso a este software.");
       });
   }
 
@@ -848,12 +873,11 @@
       var checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.value = String(application.id);
-      checkbox.checked = application.slug === "gestion-humana" || !!selection;
-      checkbox.disabled = application.slug === "gestion-humana";
+      checkbox.checked = !!selection;
+      checkbox.disabled = false;
       checkbox.setAttribute("data-portal-application-id", String(application.id));
       var text = document.createElement("span");
       text.textContent = application.name +
-        (application.slug === "gestion-humana" ? " (acceso general)" : "") +
         (selection && selection.provisioning_status === "error" ? " · Error de vinculación" : "");
       header.appendChild(checkbox);
       header.appendChild(text);

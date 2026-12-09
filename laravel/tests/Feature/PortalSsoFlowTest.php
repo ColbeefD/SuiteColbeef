@@ -44,9 +44,8 @@ class PortalSsoFlowTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('authenticated', true)
-            ->assertJsonCount(2, 'applications')
-            ->assertJsonPath('applications.0.slug', 'gestion-humana')
-            ->assertJsonPath('applications.1.slug', 'juricom');
+            ->assertJsonCount(1, 'applications')
+            ->assertJsonPath('applications.0.slug', 'juricom');
         $this->assertNotNull($response->getCookie('portal_test_token', false));
     }
 
@@ -79,11 +78,73 @@ class PortalSsoFlowTest extends TestCase
                 'password_confirmation' => 'NuevaClave2026*',
             ])->assertOk()
             ->assertJsonPath('user.must_change_password', false)
-            ->assertJsonPath('applications.0.slug', 'gestion-humana')
-            ->assertJsonPath('applications.1.slug', 'juricom');
+            ->assertJsonPath('applications.0.slug', 'juricom');
 
         $this->assertFalse($user->fresh()->must_change_password);
         $this->assertTrue(Hash::check('NuevaClave2026*', $user->fresh()->password));
+    }
+
+    public function test_admin_only_sees_assigned_applications(): void
+    {
+        $admin = User::factory()->create([
+            'username' => 'admin.vista',
+            'password' => 'ClaveSegura2026*',
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+        $juricom = Application::query()->where('slug', 'juricom')->firstOrFail();
+        $admin->applications()->attach($juricom);
+
+        $slugs = $this->postJson('/api/auth/login', [
+            'username' => 'admin.vista',
+            'password' => 'ClaveSegura2026*',
+        ])->assertOk()
+            ->json('applications');
+
+        $this->assertSame(
+            ['juricom'],
+            collect($slugs)->pluck('slug')->values()->all()
+        );
+    }
+
+    public function test_ready_sso_without_local_user_is_hidden(): void
+    {
+        $user = User::factory()->create([
+            'username' => 'admin.sin.local',
+            'password' => 'ClaveSegura2026*',
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+        $juricom = Application::query()->where('slug', 'juricom')->firstOrFail();
+        $user->applications()->attach($juricom, [
+            'local_role' => 'admin',
+            'provisioning_status' => 'ready',
+            'local_user_id' => null,
+        ]);
+
+        $slugs = $this->postJson('/api/auth/login', [
+            'username' => 'admin.sin.local',
+            'password' => 'ClaveSegura2026*',
+        ])->assertOk()
+            ->json('applications');
+
+        $this->assertSame([], collect($slugs)->pluck('slug')->values()->all());
+    }
+
+    public function test_admin_cannot_open_unassigned_sso_application(): void
+    {
+        $admin = User::factory()->create([
+            'username' => 'admin.sin.juricom',
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+        $token = app(PortalTokenService::class)->issue($admin);
+
+        $this->withCredentials()
+            ->withUnencryptedCookie('portal_test_token', $token)
+            ->postJson('/api/sso/authorize/juricom')
+            ->assertForbidden()
+            ->assertJsonPath('error', 'No tienes acceso a esta aplicación.');
     }
 
     public function test_sso_code_is_single_use_and_returns_expected_identity(): void

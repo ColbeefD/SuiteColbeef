@@ -5,6 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Suite WorkColbeef: acceso a módulos operativos, talento y logística." />
     <title>WorkColbeef</title>
+    <style id="portal-auth-gate">body{visibility:hidden}</style>
+    <script>
+      (function () {
+        var goLogin = function () {
+          window.location.replace("/index.html");
+        };
+        fetch("/api/auth/session", {
+          credentials: "include",
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+        })
+          .then(function (res) {
+            return res.json().catch(function () {
+              return {};
+            });
+          })
+          .then(function (data) {
+            if (data && data.authenticated) {
+              var gate = document.getElementById("portal-auth-gate");
+              if (gate) gate.remove();
+              document.body.style.visibility = "visible";
+              return;
+            }
+            goLogin();
+          })
+          .catch(goLogin);
+      })();
+    </script>
     <link rel="preload" href="./css/site.css" as="style" />
     <link rel="preload" href="./img/site/fondoSite-900.webp" as="image" type="image/webp" media="(max-width: 900px)" />
     <link rel="preload" href="./img/site/fondoSite-1200.webp" as="image" type="image/webp" media="(min-width: 901px) and (max-width: 1199px)" />
@@ -265,7 +293,7 @@
                   data-app-id="logistica"
                   data-app-name="Logistica"
                   role="group"
-                  aria-label="Logística: pasa el cursor o usa tab para ver Desposte, Inventarios, App Logística, Rendimientos y Despacho de lenguas"
+                  aria-label="Logística: pasa el cursor o usa tab para ver Desposte, Inventarios, App Logística, Rendimientos e Inventario de lenguas"
                   tabindex="0"
                 >
                   <span class="moduleTileIcon" aria-hidden="true">
@@ -273,13 +301,13 @@
                   </span>
                   <span class="moduleTileName">Logística</span>
                   <span class="moduleTileDesc">Rutas, despachos, trazabilidad y movimiento de producto en frío.</span>
-                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Desposte, Inventarios, App Logística, Rendimientos y Despacho de lenguas.</p>
+                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Desposte, Inventarios, App Logística, Rendimientos e Inventario de lenguas.</p>
                   <div class="moduleTileActions">
                     <a class="moduleTileBtn" data-program-id="desposte" href="http://192.168.20.205:8004/login">Desposte</a>
                     <a class="moduleTileBtn" data-program-id="inventarios" href="http://192.168.20.205:8501/">Inventarios</a>
                     <a class="moduleTileBtn" data-program-id="app-logistica" href="http://192.168.20.205:8088/login.php">App Logística</a>
                     <a class="moduleTileBtn" data-program-id="rendimientos" href="http://192.168.20.205:8090/">Rendimientos</a>
-                    <a class="moduleTileBtn" data-program-id="despacho-lenguas" href="http://192.168.20.205:8005/">Despacho de lenguas</a>
+                    <a class="moduleTileBtn" data-program-id="lenguas" href="http://192.168.20.205:8007/">Inventario de lenguas</a>
                   </div>
                 </div>
                 <div
@@ -287,7 +315,7 @@
                   data-app-id="calidad"
                   data-app-name="Calidad"
                   role="group"
-                  aria-label="Calidad: pasa el cursor o usa tab para ver Canales, Colbeef-Ops e Inventario de lenguas"
+                  aria-label="Calidad: pasa el cursor o usa tab para ver Canales y Colbeef-Ops"
                   tabindex="0"
                 >
                   <span class="moduleTileIcon" aria-hidden="true">
@@ -299,11 +327,10 @@
                   </span>
                   <span class="moduleTileName">Calidad</span>
                   <span class="moduleTileDesc">Gestión de procesos, registros y controles de calidad en planta.</span>
-                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Canales, Colbeef-Ops e Inventario de lenguas.</p>
+                  <p class="moduleTileHoverHint">Pasa el cursor por esta tarjeta para ver Canales y Colbeef-Ops.</p>
                   <div class="moduleTileActions">
                     <a class="moduleTileBtn" data-program-id="canales" href="http://192.168.20.205:8006/login">Canales</a>
                     <a class="moduleTileBtn" data-program-id="colbeef-ops" href="http://192.168.20.205:8081">Colbeef-Ops</a>
-                    <a class="moduleTileBtn" data-program-id="lenguas" href="http://192.168.20.205:8007/">Inventario de lenguas</a>
                   </div>
                 </div>
                 <div
@@ -400,6 +427,7 @@
                   </div>
                 </div>
               </div>
+              <p class="dashboardEmpty" id="dashboardEmpty" hidden>No tienes módulos asignados.</p>
 
               <section class="historyWrap" id="recentAccessSection" aria-labelledby="recentAccessTitle" hidden>
                 <div class="historyWrapHeader">
@@ -740,9 +768,9 @@
                   >Rendimientos</a>
                 <a
                   class="searchModal-link"
-                  href="http://192.168.20.205:8005/"
-                  data-search="logistica despacho lenguas app 8005"
-                  >Despacho de lenguas</a>
+                  href="http://192.168.20.205:8007/"
+                  data-search="logistica inventario lenguas despacho app 8007"
+                  >Inventario de lenguas</a>
               </div>
             </div>
           </li>
@@ -760,11 +788,6 @@
                   href="http://192.168.20.205:8081"
                   data-search="calidad colbeef ops operaciones calidad planta"
                   >Colbeef-Ops</a>
-                <a
-                  class="searchModal-link"
-                  href="http://192.168.20.205:8007/"
-                  data-search="calidad inventario lenguas app 8007"
-                  >Inventario de lenguas</a>
               </div>
             </div>
           </li>
@@ -998,13 +1021,12 @@
                 <option value="inventarios">Inventarios</option>
                 <option value="app-logistica">App Logística</option>
                 <option value="rendimientos">Rendimientos</option>
-                <option value="lenguas-8005">Despacho de lenguas</option>
+                <option value="lenguas">Inventario de lenguas</option>
               </optgroup>
               <optgroup label="Calidad">
                 <option value="calidad">Calidad (módulo)</option>
                 <option value="canales">Canales</option>
                 <option value="colbeef-ops">Colbeef-Ops</option>
-                <option value="lenguas">Inventario de lenguas</option>
               </optgroup>
               <optgroup label="Tesorería y cartera">
                 <option value="tesoreria-cartera">Tesorería y cartera (módulo)</option>
@@ -1126,7 +1148,7 @@
       </button>
     </div>
 
-    <script src="./script/site.js" defer></script>
+    <script src="./script/site.js?v=20261207-sso4" defer></script>
   </body>
 </html>
 
