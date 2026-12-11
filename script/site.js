@@ -1596,212 +1596,134 @@
     }
     root.textContent = "";
 
-    var SVGNS = "http://www.w3.org/2000/svg";
-    function svg(tag, attrs) {
-      var node = document.createElementNS(SVGNS, tag);
-      if (attrs) {
-        Object.keys(attrs).forEach(function (k) {
-          node.setAttribute(k, attrs[k]);
-        });
-      }
-      return node;
-    }
-    function el(tag, cls, text) {
-      var node = document.createElement(tag);
-      if (cls) node.className = cls;
-      if (text != null) node.textContent = text;
-      return node;
-    }
-    function truncate(str, max) {
-      str = String(str || "");
-      return str.length > max ? str.slice(0, max - 1) + "…" : str;
-    }
-    function shortDate(d) {
-      var parts = String(d || "").split("-");
-      return parts.length === 3 ? parts[2] + "/" + parts[1] : String(d || "");
-    }
-    function makeCard(title, hint, extraCls) {
-      var card = el("article", "statsCard" + (extraCls ? " " + extraCls : ""));
-      card.appendChild(el("h4", "statsCard-title", title));
-      if (hint) card.appendChild(el("p", "statsCard-hint", hint));
-      var body = el("div", "statsCard-body");
-      card.appendChild(body);
-      grid.appendChild(card);
-      return body;
-    }
-    function buildHBars(items) {
-      var max = 1;
-      items.forEach(function (it) { if (it.value > max) max = it.value; });
-      var list = el("div", "statsHbars");
-      items.forEach(function (it, i) {
-        var row = el("div", "statsHbar" + (i === 0 ? " is-top" : ""));
-        row.appendChild(el("span", "statsHbar-rank", String(i + 1)));
-        var main = el("div", "statsHbar-main");
-        var head = el("div", "statsHbar-head");
-        var nm = el("span", "statsHbar-label");
-        if (it.avatar) {
-          nm.appendChild(el("span", "statsHbar-avatar", (it.label || "?").charAt(0).toUpperCase()));
-          nm.appendChild(document.createTextNode(it.label || "—"));
-        } else {
-          nm.textContent = it.label || "—";
-        }
-        head.appendChild(nm);
-        head.appendChild(el("span", "statsHbar-val", String(it.value)));
-        main.appendChild(head);
-        var track = el("div", "statsHbar-track");
-        var fill = el("div", "statsHbar-fill");
-        fill.style.width = ((it.value / max) * 100) + "%";
-        track.appendChild(fill);
-        main.appendChild(track);
-        row.appendChild(main);
-        list.appendChild(row);
-      });
-      return list;
-    }
-    function buildBarChart(items) {
-      var W = 600, H = 260, padB = 46, padT = 26, padX = 10;
-      var max = 1;
-      items.forEach(function (it) { if (it.clicks > max) max = it.clicks; });
-      var innerH = H - padB - padT;
-      var baseY = padT + innerH;
-      var slot = (W - padX * 2) / items.length;
-      var bw = Math.min(56, slot * 0.6);
-      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "statsSvg", preserveAspectRatio: "xMidYMid meet" });
-      for (var g = 1; g <= 3; g++) {
-        var gy = padT + (innerH * g) / 4;
-        s.appendChild(svg("line", { x1: padX, y1: gy, x2: W - padX, y2: gy, class: "statsGridline" }));
-      }
-      s.appendChild(svg("line", { x1: padX, y1: baseY, x2: W - padX, y2: baseY, class: "statsAxis" }));
-      items.forEach(function (it, i) {
-        var val = it.clicks || 0;
-        var h = (val / max) * innerH;
-        var x = padX + slot * i + (slot - bw) / 2;
-        var y = baseY - h;
-        s.appendChild(svg("rect", {
-          x: x.toFixed(1), y: y.toFixed(1), width: bw.toFixed(1),
-          height: Math.max(2, h).toFixed(1), rx: 6,
-          class: "statsBar" + (i === 0 ? " is-top" : "")
-        }));
-        var vl = svg("text", { x: (x + bw / 2).toFixed(1), y: (y - 6).toFixed(1), class: "statsBar-value", "text-anchor": "middle" });
-        vl.textContent = String(val);
-        s.appendChild(vl);
-        var xl = svg("text", { x: (x + bw / 2).toFixed(1), y: (baseY + 16).toFixed(1), class: "statsBar-label", "text-anchor": "middle" });
-        xl.textContent = truncate(it.label || it.app_id || "", 12);
-        s.appendChild(xl);
-      });
-      return s;
-    }
-    function buildLineChart(points) {
-      var W = 600, H = 240, padL = 34, padR = 14, padB = 30, padT = 16;
-      var pts = points.slice(-30);
-      var max = 1;
-      pts.forEach(function (p) { if (p.events > max) max = p.events; });
-      var innerW = W - padL - padR;
-      var innerH = H - padT - padB;
-      var n = pts.length;
-      function px(i) { return padL + (n <= 1 ? innerW / 2 : (innerW * i) / (n - 1)); }
-      function py(v) { return padT + innerH - (v / max) * innerH; }
-      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "statsSvg", preserveAspectRatio: "xMidYMid meet" });
-      var defs = svg("defs", {});
-      var grad = svg("linearGradient", { id: "statsAreaGrad", x1: "0", y1: "0", x2: "0", y2: "1" });
-      grad.appendChild(svg("stop", { offset: "0%", "stop-color": "var(--green)", "stop-opacity": "0.33" }));
-      grad.appendChild(svg("stop", { offset: "100%", "stop-color": "var(--green)", "stop-opacity": "0.02" }));
-      defs.appendChild(grad);
-      s.appendChild(defs);
-      for (var g = 0; g <= 4; g++) {
-        var gy = padT + (innerH * g) / 4;
-        s.appendChild(svg("line", { x1: padL, y1: gy, x2: W - padR, y2: gy, class: "statsGridline" }));
-        var yl = svg("text", { x: (padL - 6), y: (gy + 3), class: "statsAxis-label", "text-anchor": "end" });
-        yl.textContent = String(Math.round(max - (max * g) / 4));
-        s.appendChild(yl);
-      }
-      var line = "";
-      pts.forEach(function (p, i) {
-        line += (i === 0 ? "M" : "L") + px(i).toFixed(1) + "," + py(p.events || 0).toFixed(1) + " ";
-      });
-      var area = line + "L" + px(n - 1).toFixed(1) + "," + (padT + innerH) + " L" + px(0).toFixed(1) + "," + (padT + innerH) + " Z";
-      s.appendChild(svg("path", { d: area, class: "statsArea", fill: "url(#statsAreaGrad)" }));
-      s.appendChild(svg("path", { d: line.trim(), class: "statsLine" }));
-      var step = Math.max(1, Math.ceil(n / 7));
-      pts.forEach(function (p, i) {
-        s.appendChild(svg("circle", { cx: px(i).toFixed(1), cy: py(p.events || 0).toFixed(1), r: 2.6, class: "statsDot" }));
-        if (i % step === 0 || i === n - 1) {
-          var xl = svg("text", { x: px(i).toFixed(1), y: (H - 8), class: "statsAxis-label", "text-anchor": "middle" });
-          xl.textContent = shortDate(p.date);
-          s.appendChild(xl);
-        }
-      });
-      return s;
-    }
-
-    var dash = el("div", "statsDash");
-    root.appendChild(dash);
-
-    // KPIs
     var totals = data.totals || {};
-    var u = data.unique_visitors_estimate;
-    var kpis = [
-      { label: "Visitantes únicos", value: (u != null ? u : 0), accent: true },
-      { label: "Visitas al portal", value: totals.page_view || 0 },
-      { label: "Aperturas de módulos", value: totals.module_click || 0 },
-      { label: "Búsquedas", value: totals.search_open || 0 },
-      { label: "Aperturas del chat", value: totals.chat_open || 0 },
-      { label: "Mensajes al asistente", value: totals.chat_message || 0 }
+    var order = [
+      ["page_view", "Visitas al portal"],
+      ["module_click", "Aperturas de módulos"],
+      ["search_open", "Búsquedas abiertas"],
+      ["chat_open", "Aperturas del chat"],
+      ["chat_message", "Mensajes al asistente"]
     ];
-    var kpiWrap = el("div", "statsKpis");
-    kpis.forEach(function (k) {
-      var card = el("div", "statsKpi" + (k.accent ? " is-accent" : ""));
-      card.appendChild(el("span", "statsKpi-value", String(k.value)));
-      card.appendChild(el("span", "statsKpi-label", k.label));
-      kpiWrap.appendChild(card);
+
+    var intro = document.createElement("p");
+    intro.className = "usageStatsPlaceholder";
+    var u = data.unique_visitors_estimate;
+    intro.textContent =
+      "Período: " +
+      (data.days || "—") +
+      " día(s). Visitantes únicos (estimado): " +
+      (u != null ? String(u) : "—");
+    root.appendChild(intro);
+
+    var grid = document.createElement("div");
+    grid.className = "usageStatsSummary";
+    order.forEach(function (pair) {
+      var key = pair[0];
+      var label = pair[1];
+      var pill = document.createElement("div");
+      pill.className = "usageStatPill";
+      var strong = document.createElement("strong");
+      strong.textContent = String(totals[key] != null ? totals[key] : 0);
+      var span = document.createElement("span");
+      span.textContent = label;
+      pill.appendChild(strong);
+      pill.appendChild(span);
+      grid.appendChild(pill);
     });
-    dash.appendChild(kpiWrap);
-    dash.appendChild(el("p", "statsDash-period", "Período: últimos " + (data.days || "—") + " día(s)"));
+    root.appendChild(grid);
 
-    var grid = el("div", "statsGrid");
-    dash.appendChild(grid);
-
-    // Actividad por día (área + línea)
-    var daily = Array.isArray(data.daily) ? data.daily : [];
-    var dailyBody = makeCard("Actividad por día", null, "statsCard--wide");
-    if (daily.length) {
-      dailyBody.appendChild(buildLineChart(daily));
-    } else {
-      dailyBody.appendChild(el("p", "statsEmpty", "Sin datos en el período."));
-    }
-
-    // Uso por módulo principal (barras verticales)
     var byApp = Array.isArray(data.by_app) ? data.by_app : [];
-    var appBody = makeCard("Uso por módulo principal", "Aperturas por módulo");
     if (byApp.length) {
-      appBody.appendChild(buildBarChart(byApp.slice(0, 8)));
-    } else {
-      appBody.appendChild(el("p", "statsEmpty", "Sin aperturas registradas."));
+      var sub = document.createElement("h4");
+      sub.className = "usageStatsSubTitle";
+      sub.textContent = "Uso por módulo principal";
+      root.appendChild(sub);
+      var maxC = 0;
+      byApp.forEach(function (row) {
+        if (row.clicks > maxC) {
+          maxC = row.clicks;
+        }
+      });
+      if (maxC < 1) {
+        maxC = 1;
+      }
+      var list = document.createElement("div");
+      list.className = "usageBarList";
+      byApp.forEach(function (row) {
+        var rowEl = document.createElement("div");
+        rowEl.className = "usageBarRow";
+        var name = document.createElement("span");
+        name.textContent = row.label || row.app_id || "";
+        var count = document.createElement("span");
+        count.className = "usageBarCount";
+        count.textContent = String(row.clicks != null ? row.clicks : 0);
+        var track = document.createElement("div");
+        track.className = "usageBarTrack";
+        var fill = document.createElement("div");
+        fill.className = "usageBarFill";
+        var pct = (row.clicks / maxC) * 100;
+        fill.style.width = pct + "%";
+        track.appendChild(fill);
+        rowEl.appendChild(name);
+        rowEl.appendChild(count);
+        rowEl.appendChild(track);
+        list.appendChild(rowEl);
+      });
+      root.appendChild(list);
     }
 
-    // Uso por programa (barras horizontales con ranking)
     var byProgram = Array.isArray(data.by_program) ? data.by_program : [];
-    var progBody = makeCard("Uso por programa / acceso", null);
     if (byProgram.length) {
-      progBody.appendChild(buildHBars(byProgram.slice(0, 10).map(function (r) {
-        return {
-          label: (r.module_label ? r.module_label + " · " : "") + (r.label || r.program_id || ""),
-          value: r.clicks || 0
-        };
-      })));
-    } else {
-      progBody.appendChild(el("p", "statsEmpty", "Sin datos."));
+      var psub = document.createElement("h4");
+      psub.className = "usageStatsSubTitle";
+      psub.textContent = "Uso por programa / acceso específico";
+      root.appendChild(psub);
+
+      var maxProgram = 1;
+      byProgram.forEach(function (row) {
+        if (row.clicks > maxProgram) maxProgram = row.clicks;
+      });
+
+      var programList = document.createElement("div");
+      programList.className = "usageBarList";
+      byProgram.forEach(function (row) {
+        var rowEl = document.createElement("div");
+        rowEl.className = "usageBarRow";
+        var name = document.createElement("span");
+        name.textContent =
+          (row.module_label ? row.module_label + " · " : "") +
+          (row.label || row.program_id || "");
+        var count = document.createElement("span");
+        count.className = "usageBarCount";
+        count.textContent = String(row.clicks != null ? row.clicks : 0) + " uso(s)";
+        var track = document.createElement("div");
+        track.className = "usageBarTrack";
+        var fill = document.createElement("div");
+        fill.className = "usageBarFill";
+        fill.style.width = ((row.clicks / maxProgram) * 100) + "%";
+        track.appendChild(fill);
+        rowEl.appendChild(name);
+        rowEl.appendChild(count);
+        rowEl.appendChild(track);
+        programList.appendChild(rowEl);
+      });
+      root.appendChild(programList);
     }
 
-    // Uso por usuario (barras horizontales con avatar)
-    var byUser = Array.isArray(data.by_user) ? data.by_user : [];
-    var userBody = makeCard("Uso por usuario", "Quién abre más módulos");
-    if (byUser.length) {
-      userBody.appendChild(buildHBars(byUser.slice(0, 10).map(function (r) {
-        return { label: r.user || "—", value: r.clicks || 0, avatar: true };
-      })));
-    } else {
-      userBody.appendChild(el("p", "statsEmpty", "Aún no hay eventos con sesión de usuario."));
+    var daily = Array.isArray(data.daily) ? data.daily : [];
+    if (daily.length) {
+      var dsub = document.createElement("h4");
+      dsub.className = "usageStatsSubTitle";
+      dsub.textContent = "Actividad por día";
+      root.appendChild(dsub);
+      var ul = document.createElement("ul");
+      ul.className = "usageDailyList";
+      daily.slice(-14).forEach(function (d) {
+        var li = document.createElement("li");
+        li.textContent = (d.date || "—") + ": " + (d.events != null ? d.events : 0) + " evento(s)";
+        ul.appendChild(li);
+      });
+      root.appendChild(ul);
     }
   }
 

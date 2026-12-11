@@ -33,12 +33,11 @@
           .catch(goLogin);
       })();
     </script>
-    <link rel="preload" href="./css/site.css?v=20261210-dash1" as="style" />
-    <link rel="preload" href="./img/site/fondoValle.jpg" as="image" type="image/jpeg" />
-    <link rel="stylesheet" href="./css/site.css?v=20261210-dash1" />
-    <link rel="stylesheet" href="./css/site-rediseño.css" />
-    <link rel="stylesheet" href="./css/entrada-llegada.css" />
-    <script src="./script/entrada-llegada.js"></script>
+    <link rel="preload" href="./css/site.css" as="style" />
+    <link rel="preload" href="./img/site/fondoSite-900.webp" as="image" type="image/webp" media="(max-width: 900px)" />
+    <link rel="preload" href="./img/site/fondoSite-1200.webp" as="image" type="image/webp" media="(min-width: 901px) and (max-width: 1199px)" />
+    <link rel="preload" href="./img/site/fondoSite-1600.webp" as="image" type="image/webp" media="(min-width: 1200px)" />
+    <link rel="stylesheet" href="./css/site.css" />
   </head>
   <body>
     <div class="suiteLayout" id="suiteLayout">
@@ -208,10 +207,31 @@
         <div id="mainContent" class="mainContent">
           <section id="viewHome" class="mainView mainView--active" aria-label="Panel principal">
             <div class="homePanelArt">
-              <div class="homePanelArtMedia" aria-hidden="true"></div>
+              <div class="homePanelArtMedia" aria-hidden="true">
+                <picture>
+                  <source
+                    type="image/webp"
+                    srcset="
+                      img/site/fondoSite-900.webp 900w,
+                      img/site/fondoSite-1200.webp 1200w,
+                      img/site/fondoSite-1600.webp 1600w
+                    "
+                    sizes="(max-width: 900px) 100vw, (max-width: 1200px) calc(100vw - 120px), min(1600px, calc(100vw - 120px))"
+                  />
+                  <source type="image/jpeg" srcset="img/site/fondoSite-hero.jpg" />
+                  <img
+                    src="img/site/fondoSite.png"
+                    alt=""
+                    width="1920"
+                    height="1080"
+                    decoding="async"
+                    fetchpriority="high"
+                  />
+                </picture>
+              </div>
               <div class="homePanelArtOverlay" aria-label="WorkColbeef">
                 <span class="brandLetters brandLetters--hero" aria-hidden="true">
-                  <span class="brandLetter brandLetter--work" style="--i: 0">W</span><span class="brandLetter brandLetter--work" style="--i: 1">o</span><span class="brandLetter brandLetter--work" style="--i: 2">r</span><span class="brandLetter brandLetter--work" style="--i: 3">k</span><span class="brandLetter brandLetter--colbeef brandLetter--hat" style="--i: 4"><img class="heroHat" src="img/pantallaCarga/gorro-c.png" alt="" aria-hidden="true" draggable="false" />C</span><span class="brandLetter brandLetter--colbeef" style="--i: 5">o</span><span class="brandLetter brandLetter--colbeef" style="--i: 6">l</span><span class="brandLetter brandLetter--colbeef" style="--i: 7">b</span><span class="brandLetter brandLetter--colbeef" style="--i: 8">e</span><span class="brandLetter brandLetter--colbeef" style="--i: 9">e</span><span class="brandLetter brandLetter--colbeef" style="--i: 10">f</span>
+                  <span class="brandLetter brandLetter--work" style="--i: 0">W</span><span class="brandLetter brandLetter--work" style="--i: 1">o</span><span class="brandLetter brandLetter--work" style="--i: 2">r</span><span class="brandLetter brandLetter--work" style="--i: 3">k</span><span class="brandLetter brandLetter--colbeef" style="--i: 4">C</span><span class="brandLetter brandLetter--colbeef" style="--i: 5">o</span><span class="brandLetter brandLetter--colbeef" style="--i: 6">l</span><span class="brandLetter brandLetter--colbeef" style="--i: 7">b</span><span class="brandLetter brandLetter--colbeef" style="--i: 8">e</span><span class="brandLetter brandLetter--colbeef" style="--i: 9">e</span><span class="brandLetter brandLetter--colbeef" style="--i: 10">f</span>
                 </span>
               </div>
             </div>
@@ -1129,7 +1149,7 @@
       </button>
     </div>
 
-    <script src="./script/site.js?v=20261210-dash1" defer></script>
+    <script src="./script/site.js?v=20261207-sso4" defer></script>
   </body>
 </html>
 
