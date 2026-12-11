@@ -3685,6 +3685,293 @@ body[data-suite-theme="oscuro"] .usageBarTrack {
   background: rgba(255, 255, 255, 0.08);
 }
 
+/* Dashboard de estadísticas (Ajustes → Estadísticas) */
+.statsDash {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.statsKpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.statsKpi {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--green);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  background: var(--panel);
+}
+
+.statsKpi.is-accent {
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--green), #0b5c2e);
+}
+
+.statsKpi-value {
+  display: block;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+
+.statsKpi.is-accent .statsKpi-value {
+  color: #fff;
+}
+
+.statsKpi-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.statsKpi.is-accent .statsKpi-label {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.statsDash-period {
+  margin: -0.3rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.statsCard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem 1.1rem 1.15rem;
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.statsCard--wide {
+  grid-column: 1 / -1;
+}
+
+.statsCard-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.statsCard-hint {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.statsCard-body {
+  margin-top: 0.8rem;
+}
+
+.statsEmpty {
+  margin: 0.4rem 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.statsSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.statsGridline {
+  stroke: rgba(8, 77, 38, 0.1);
+  stroke-width: 1;
+}
+
+.statsAxis {
+  stroke: rgba(8, 77, 38, 0.3);
+  stroke-width: 1;
+}
+
+.statsAxis-label {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.statsBar {
+  fill: var(--green);
+}
+
+.statsBar.is-top {
+  fill: #d61f2c;
+}
+
+.statsBar-value {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.statsBar-label {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.statsLine {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.statsArea {
+  stroke: none;
+}
+
+.statsDot {
+  fill: var(--green);
+}
+
+.statsHbars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.statsHbar {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.statsHbar-rank {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(8, 77, 38, 0.1);
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statsHbar.is-top .statsHbar-rank {
+  background: #d61f2c;
+  color: #fff;
+}
+
+.statsHbar-main {
+  min-width: 0;
+}
+
+.statsHbar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  margin-bottom: 0.28rem;
+}
+
+.statsHbar-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.statsHbar-avatar {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statsHbar-val {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.statsHbar-track {
+  height: 8px;
+  border-radius: 6px;
+  background: rgba(8, 77, 38, 0.12);
+  overflow: hidden;
+}
+
+.statsHbar-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--green), #2f8f55);
+}
+
+.statsHbar.is-top .statsHbar-fill {
+  background: linear-gradient(90deg, #d61f2c, #e2555f);
+}
+
+@media (max-width: 720px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+body[data-suite-theme="oscuro"] .statsKpi,
+body[data-suite-theme="oscuro"] .statsCard {
+  background: var(--green-surface-card, #143222);
+  border-color: var(--green-surface-border, rgba(8, 77, 38, 0.45));
+}
+
+body[data-suite-theme="oscuro"] .statsKpi {
+  border-left-color: var(--green-soft, #b8e0cc);
+}
+
+body[data-suite-theme="oscuro"] .statsKpi-value {
+  color: var(--green-soft, #b8e0cc);
+}
+
+body[data-suite-theme="oscuro"] .statsGridline {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+
+body[data-suite-theme="oscuro"] .statsAxis {
+  stroke: rgba(255, 255, 255, 0.2);
+}
+
+body[data-suite-theme="oscuro"] .statsBar-value {
+  fill: #e8f3ec;
+}
+
+body[data-suite-theme="oscuro"] .statsHbar-track {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body[data-suite-theme="oscuro"] .statsHbar-rank {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--green-soft, #b8e0cc);
+}
+
 /* Registro de bugs (modal + Ajustes) */
 .feedbackSubmissionStatus {
   min-height: 390px;
