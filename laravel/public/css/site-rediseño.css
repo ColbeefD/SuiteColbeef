@@ -1,0 +1,133 @@
+/* Rediseño visual del menú principal.
+   Capa encima de site.css: foto de fondo, barra y tarjetas de cristal.
+   site.css no se modifica. Este archivo tiene que ir después de site.css. */
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: url("../img/site/fondoValle.jpg");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+.sidebar {
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border-right: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 6px 0 28px rgba(8, 36, 22, 0.14);
+}
+
+#viewHome.mainView {
+  background: transparent;
+}
+
+.homePanelArt {
+  background: transparent;
+}
+
+.homePanelArtMedia {
+  display: none;
+}
+
+/* Gorro navideño sobre la "C" del hero (igual que en el login) */
+.brandLetters--hero .brandLetter--hat {
+  position: relative;
+}
+
+.brandLetters--hero .heroHat {
+  position: absolute;
+  z-index: 2;
+  left: -0.02em;
+  top: -0.24em;
+  width: 0.82em;
+  height: auto;
+  transform: rotate(-8deg);
+  transform-origin: 41% 78%;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+
+.dashboardIntro {
+  padding: 22px 22px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(8, 77, 38, 0.14) 0%, rgba(8, 77, 38, 0.04) 42%, transparent 66%),
+    rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow:
+    0 12px 32px rgba(8, 36, 22, 0.16),
+    0 2px 8px rgba(8, 36, 22, 0.08),
+    0 0 0 1px rgba(8, 77, 38, 0.1) inset;
+}
+
+.moduleTile {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 10px 30px rgba(8, 36, 22, 0.16),
+    0 2px 8px rgba(8, 36, 22, 0.08),
+    0 0 0 1px rgba(8, 77, 38, 0.1) inset;
+}
+
+.moduleTile:hover {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(8, 77, 38, 0.12) 0%,
+      rgba(8, 77, 38, 0.04) 44%,
+      rgba(214, 31, 44, 0.08) 100%
+    ),
+    rgba(255, 255, 255, 0.86);
+  border-color: rgba(8, 77, 38, 0.4);
+  box-shadow:
+    0 0 0 1px rgba(8, 77, 38, 0.22),
+    0 14px 34px rgba(8, 36, 22, 0.2),
+    0 2px 8px rgba(8, 36, 22, 0.1);
+}
+
+.historyWrap {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 10px 30px rgba(8, 36, 22, 0.16),
+    0 2px 8px rgba(8, 36, 22, 0.08),
+    0 0 0 1px rgba(8, 77, 38, 0.1) inset;
+}
+
+/* Tema oscuro: sin foto y con la barra sólida. El resto del tema sigue en site.css. */
+body[data-suite-theme="oscuro"] #viewHome.mainView {
+  background: transparent;
+}
+
+body[data-suite-theme="oscuro"] .sidebar {
+  background: var(--sidebar-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-right: 2px solid var(--border);
+}
+
+/* En pantallas angostas site.css afina padding y la barra.
+   Se repiten aquí porque esta hoja carga después y, si no, las pisaría. */
+@media (max-width: 900px) {
+  .dashboardIntro {
+    padding: 0 2px;
+  }
+
+  .sidebar {
+    border-right: 2px solid var(--border);
+    box-shadow: none;
+  }
+
+  .suiteLayout.mobile-nav-open .sidebar {
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.18);
+  }
+}

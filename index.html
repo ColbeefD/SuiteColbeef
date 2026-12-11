@@ -13,6 +13,7 @@
     <link rel="prefetch" href="./img/site/fondoSite-1200.webp" as="image" type="image/webp" />
     <link rel="prefetch" href="./img/site/fondoSite-1600.webp" as="image" type="image/webp" />
     <link rel="stylesheet" href="./css/style.css?v=20261207-login2" />
+    <link rel="stylesheet" href="./css/entrada.css" />
   </head>
   <body>
     <div class="screen" data-next-url="./site.html">
@@ -32,10 +33,11 @@
       <!-- Capa 3: Marca WorkColbeef (wordmark compacto) -->
       <div class="centerStage" aria-hidden="true">
         <div class="word word--WorkColbeef" aria-label="WorkColbeef">
-          <span class="wordPart wordPart--work">Work</span><span class="wordPart wordPart--colbeef">Colbeef</span>
+          <span class="wordPart wordPart--work">Work</span><span class="wordPart wordPart--colbeef"><img class="wordHat" src="img/pantallaCarga/gorro-c.png" alt="" draggable="false" />Colbeef</span>
         </div>
       </div>
 
+      <div class="loginStage">
       <section class="loginPanel" id="loginPanel" aria-labelledby="loginTitle" hidden>
         <h1 id="loginTitle">Iniciar sesión</h1>
         <p>Ingresa con la cuenta asignada por Desarrollo y Tecnología.</p>
@@ -77,6 +79,8 @@
           <button class="loginSubmit" id="changePasswordSubmit" type="submit">Cambiar contraseña</button>
         </form>
       </section>
+      <img class="loginGarland" src="img/pantallaCarga/guirnalda-login.png" alt="" aria-hidden="true" draggable="false" />
+      </div>
 
       <!-- Capa 4: UI (oculta en CSS; script puede usar si la muestras) -->
       <div class="uiTop">
@@ -90,6 +94,7 @@
       </div>
     </div>
 
+    <script src="./script/entrada.js" defer></script>
     <script src="./script/script.js?v=20261207-login2" defer></script>
   </body>
 </html>
