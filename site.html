@@ -25,7 +25,7 @@
             if (data && data.authenticated) {
               var gate = document.getElementById("portal-auth-gate");
               if (gate) gate.remove();
-              document.body.style.visibility = "visible";
+              if (document.body) document.body.style.visibility = "visible";
               return;
             }
             goLogin();
