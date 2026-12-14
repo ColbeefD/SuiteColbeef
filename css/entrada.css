@@ -1,0 +1,456 @@
+/*
+ * WorkColbeef · Módulo "entrada" (rediseño fase 1)
+ * Login con tarjeta de cristal y capas de la transición cinematográfica.
+ * Se carga después de style.css y solo en index.html.
+ */
+
+:root {
+  --entrada-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --entrada-glass-top: rgba(255, 255, 255, 0.3);
+  --entrada-glass-bottom: rgba(255, 255, 255, 0.16);
+  --entrada-glass-fallback: rgba(255, 255, 255, 0.9);
+  --entrada-ink: #10261a;
+  --entrada-ink-muted: #3c5546;
+  --entrada-field-bg: rgba(255, 255, 255, 0.38);
+  --entrada-field-border: rgba(16, 38, 26, 0.16);
+  --entrada-veil: radial-gradient(130% 100% at 50% 50%, #ec2a31 0%, #e31b23 48%, #b5141b 100%);}
+
+.screen {
+  --panel-top: 37%;
+  --panel-w: min(392px, calc(100% - 32px));
+  --word-top: 24%;
+  --stage-drop: 8.6rem;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.bgVideo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(0.8);
+  pointer-events: none;
+}
+
+.screen.con-video .cielo {
+  display: none;
+}
+
+/* Logotipo: más aire entre letras y un poco más arriba */
+.word {
+  top: calc(var(--word-top) - 4.4rem);
+}
+
+.wordPart {
+  font-size: clamp(4.3rem, 16.8vw, 8.4rem);
+  letter-spacing: calc(-0.065em + 1.5px);
+}
+
+.wordPart--colbeef {
+  position: relative;
+}
+
+.wordHat {
+  position: absolute;
+  z-index: 1;
+  left: 0.045em;
+  top: -0.27em;
+  width: 0.84em;
+  transform: rotate(-8deg);
+  transform-origin: 41% 78%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* La tarjeta nueva del repositorio se centra con translate(-50%, -50%).
+   La guirnalda va en el mismo bloque para quedar en el borde de arriba, no en el centro. */
+.loginStage {
+  position: absolute;
+  top: calc(var(--word-top) + var(--stage-drop));
+  left: 50%;
+  z-index: 7;
+  width: var(--panel-w);
+  transform: translate(-50%, 14px);
+  opacity: 0;
+}
+
+.loginStage:has(.loginPanel.is-visible) {
+  animation: loginStageIn 0.42s ease forwards;
+}
+
+@keyframes loginStageIn {
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Tarjeta de inicio de sesión: cristal */
+.loginPanel {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  padding: 26px 24px 24px;
+  border: none;
+  border-radius: 24px;
+  color: var(--entrada-ink);
+  background: linear-gradient(160deg, var(--entrada-glass-top), var(--entrada-glass-bottom));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 24px 64px rgba(6, 20, 12, 0.22);
+  -webkit-backdrop-filter: blur(36px) saturate(160%);
+  backdrop-filter: blur(36px) saturate(160%);
+  max-height: calc(100dvh - var(--word-top) - var(--stage-drop) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 38, 26, 0.28) transparent;
+}
+
+.loginPanel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.loginPanel::-webkit-scrollbar-track {
+  margin: 18px 0;
+  background: transparent;
+}
+
+.loginPanel::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: rgba(16, 38, 26, 0.28) padding-box;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .loginPanel {
+    background: var(--entrada-glass-fallback);
+  }
+}
+
+.loginPanel.is-visible {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* Guirnalda: fuera de la tarjeta, porque la tarjeta recorta lo que sobresale al hacer scroll */
+.loginGarland {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  left: 50%;
+  width: 124%;
+  height: auto;
+  opacity: 0;
+  transform: translate(-50%, -31%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.loginPanel[hidden] + .loginGarland {
+  display: none;
+}
+
+.loginPanel.is-visible + .loginGarland {
+  animation: garlandReveal 0.42s ease forwards;
+}
+
+.screen.entrada-activa .loginGarland {
+  animation: garlandHide 0.48s ease forwards;
+}
+
+@keyframes garlandReveal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -31%) translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -31%);
+  }
+}
+
+@keyframes garlandHide {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.loginPanel h1 {
+  color: var(--entrada-ink);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.loginPanel > p,
+.loginPanel form > p:not(.loginError) {
+  color: var(--entrada-ink-muted);
+}
+
+.loginPanel > p {
+  margin: 8px 0 20px;
+  color: var(--entrada-ink);
+}
+
+.loginField {
+  margin-top: 14px;
+  color: var(--entrada-ink);
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+}
+
+.loginField > span:first-child {
+  margin-bottom: 7px;
+}
+
+.loginField input {
+  min-height: 46px;
+  padding: 11px 14px;
+  border: 1px solid var(--entrada-field-border);
+  border-radius: 13px;
+  color: var(--entrada-ink);
+  background: var(--entrada-field-bg);
+  box-shadow: inset 0 1px 2px rgba(6, 20, 12, 0.06);
+  transition:
+    border-color 180ms var(--entrada-ease),
+    background-color 180ms var(--entrada-ease),
+    box-shadow 180ms var(--entrada-ease);
+}
+
+.loginField input:hover {
+  border-color: rgba(8, 77, 38, 0.32);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.loginField input:focus {
+  border-color: rgba(8, 77, 38, 0.7);
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    inset 0 1px 2px rgba(6, 20, 12, 0.04),
+    0 0 0 4px rgba(8, 77, 38, 0.16);
+}
+
+.loginPasswordWrap input {
+  padding-right: 50px;
+}
+
+.loginPasswordToggle {
+  right: 4px;
+  border-radius: 10px;
+  color: var(--entrada-ink-muted);
+  transition:
+    color 160ms var(--entrada-ease),
+    background-color 160ms var(--entrada-ease);
+}
+
+.loginPasswordToggle:hover,
+.loginPasswordToggle:focus-visible {
+  color: var(--green);
+  background: rgba(8, 77, 38, 0.1);
+}
+
+.loginPasswordToggle:focus-visible {
+  box-shadow: 0 0 0 2px rgba(8, 77, 38, 0.35);
+}
+
+.loginPasswordToggle[aria-pressed="true"] {
+  color: var(--green);
+}
+
+.loginError {
+  border: 1px solid rgba(214, 31, 44, 0.22);
+  border-radius: 11px;
+  color: #7a1720;
+  background: rgba(253, 235, 236, 0.82);
+}
+
+.loginSubmit {
+  min-height: 48px;
+  margin-top: 18px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #0b6232 0%, var(--green) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 24px rgba(8, 77, 38, 0.3);
+  letter-spacing: 0.02em;
+  transition:
+    transform 180ms var(--entrada-ease),
+    box-shadow 180ms var(--entrada-ease),
+    filter 180ms var(--entrada-ease);
+}
+
+.loginSubmit:hover {
+  background: linear-gradient(180deg, #0b6232 0%, var(--green) 100%);
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 30px rgba(8, 77, 38, 0.34);
+}
+
+.loginSubmit:active {
+  filter: brightness(0.96);
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 6px 14px rgba(8, 77, 38, 0.28);
+}
+
+.loginSubmit:disabled {
+  filter: none;
+  transform: none;
+}
+
+/* Capas de la transición (las crea script/entrada.js) */
+.screen.entrada-activa .loginPanel {
+  pointer-events: none;
+}
+
+.entradaVeil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9;
+  background: var(--entrada-veil);
+}
+
+.entradaLogo {
+  --entrada-raster: 4;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.entradaLogo .wordPart--work {
+  text-shadow: 0 calc(2px * var(--entrada-raster)) calc(8px * var(--entrada-raster)) rgba(0, 0, 0, 0.28);
+}
+
+.entradaLogo .wordPart--colbeef {
+  -webkit-text-stroke: calc(0.5px * var(--entrada-raster)) rgba(255, 255, 255, 0.35);
+  text-shadow: 0 calc(2px * var(--entrada-raster)) calc(8px * var(--entrada-raster)) rgba(0, 0, 0, 0.28);
+}
+
+.entradaLogo-baseline {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+.word.entrada-oculto {
+  visibility: hidden;
+}
+
+/* Responsive */
+@media (max-width: 479px) {
+  .loginPanel {
+    padding: 22px 18px 20px;
+    border-radius: 22px;
+  }
+}
+
+@media (min-width: 900px) {
+  .wordPart {
+    font-size: clamp(5rem, 9.6vw, 8.8rem);
+    letter-spacing: calc(-0.075em + 2px);
+  }
+
+  .screen {
+    --word-top: 22%;
+    --stage-drop: 9.2rem;
+    --panel-top: 40%;
+    --panel-w: min(404px, calc(100% - 32px));
+  }
+
+  .loginPanel {
+    max-height: calc(54% - 12px);
+    padding: 30px 30px 28px;
+    border-radius: 26px;
+  }
+}
+
+@media (max-height: 720px) {
+  .screen {
+    --word-top: 16%;
+    --stage-drop: 7.2rem;
+    --panel-top: 34%;
+  }
+
+  .loginPanel {
+    max-height: calc(66% - 12px);
+  }
+}
+
+@media (max-height: 520px) {
+  .screen {
+    --word-top: 4%;
+    --stage-drop: 4.6rem;
+    --panel-top: 26%;
+  }
+
+  .wordPart {
+    font-size: clamp(4.4rem, 16vh, 6.4rem);
+  }
+
+  .loginPanel {
+    max-height: calc(74% - 10px);
+    padding: 18px 20px;
+  }
+
+  .loginPanel > p {
+    margin-bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bgVideo {
+    display: none;
+  }
+
+  .screen.con-video .cielo {
+    display: block;
+  }
+
+  .loginPanel.is-visible {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .loginPanel.is-visible + .loginGarland {
+    animation: none;
+    opacity: 1;
+    transform: translate(-50%, -31%);
+  }
+
+  .loginStage:has(.loginPanel.is-visible) {
+    animation: none;
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .screen.entrada-activa .loginPanel + .loginGarland {
+    opacity: 0;
+  }
+}
+

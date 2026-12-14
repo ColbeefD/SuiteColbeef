@@ -1,0 +1,57 @@
+/*
+ * WorkColbeef · Módulo "entrada" (rediseño fase 1)
+ * Llegada al portal: el velo de marca del login se disuelve y el menú aparece.
+ * Solo actúa con la clase que añade script/entrada-llegada.js.
+ */
+
+html.entrada-llegando::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 50%, #ec2a31 0%, #e31b23 48%, #b5141b 100%);
+  animation: entradaVeloSale 800ms cubic-bezier(0.5, 0, 0.2, 1) 140ms both;
+}
+
+/* Sin fill final: un transform persistente cambiaría el bloque contenedor de los elementos fixed. */
+html.entrada-llegando--cine .suiteLayout {
+  transform-origin: 50% 50vh;
+  animation: entradaPortalEntra 900ms cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards;
+}
+
+html.entrada-llegando--suave::after {
+  animation-duration: 360ms;
+  animation-delay: 0ms;
+}
+
+@keyframes entradaVeloSale {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes entradaPortalEntra {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.entrada-llegando--cine .suiteLayout {
+    animation: none;
+  }
+
+  html.entrada-llegando::after {
+    animation-duration: 360ms;
+    animation-delay: 0ms;
+  }
+}

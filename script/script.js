@@ -56,6 +56,15 @@
     window.location.replace(nextUrl);
   }
 
+  function enterPortal() {
+    var entrance = window.WorkColbeefEntrance;
+    if (entrance && typeof entrance.play === "function") {
+      entrance.play().then(redirectToPortal, redirectToPortal);
+      return;
+    }
+    redirectToPortal();
+  }
+
   function setError(message) {
     if (!errorEl) return;
     errorEl.textContent = message || "";
@@ -153,7 +162,7 @@
           showChangePassword(password);
           return;
         }
-        redirectToPortal();
+        enterPortal();
       })
       .catch(function (error) {
         var message =
@@ -201,7 +210,7 @@
         password_confirmation: confirmation,
       }),
     })
-      .then(redirectToPortal)
+      .then(enterPortal)
       .catch(function (error) {
         changePasswordError.textContent = error.message || "No fue posible cambiar la contraseña.";
         changePasswordError.hidden = false;

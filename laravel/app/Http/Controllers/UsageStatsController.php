@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\UsageEvent;
+use App\Services\PortalTokenService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -18,8 +19,9 @@ use Illuminate\Support\Str;
  * summary() → endpoint admin que devuelve totales y desgloses por módulo
  *             (by_app), por programa (by_program) y por día (daily).
  *
- * Nota: user_label existe en la tabla pero se persiste NULL a propósito (las
- * estadísticas se agregan por módulo/programa, no por usuario).
+ * Nota: user_label guarda el username del usuario autenticado (resuelto en el
+ * servidor desde la cookie, no desde el cliente) para el desglose por usuario.
+ * Queda NULL cuando el evento ocurre sin sesión válida.
  *
  * @see \App\Models\UsageEvent
  */
@@ -43,7 +45,7 @@ class UsageStatsController extends Controller
         'power-bi' => 'Power BI',
     ];
 
-    public function record(Request $request)
+    public function record(Request $request, PortalTokenService $tokens)
     {
         if (! Schema::hasTable('usage_events')) {
             return response()->json([
@@ -61,6 +63,7 @@ class UsageStatsController extends Controller
         ]);
 
         $visitorHash = $this->visitorHash($request);
+        $portalUser = $tokens->userFromRequest($request);
 
         UsageEvent::query()->create([
             'event' => $validated['event'],
@@ -68,7 +71,7 @@ class UsageStatsController extends Controller
             'program_id' => $this->cleanStatText($validated['program_id'] ?? null),
             'program_label' => $this->cleanStatText($validated['program_label'] ?? null),
             'visitor_hash' => $visitorHash,
-            'user_label' => null,
+            'user_label' => $this->cleanStatText($portalUser?->username),
             'created_at' => now(),
         ]);
 
@@ -145,6 +148,24 @@ class UsageStatsController extends Controller
             ];
         })->values()->all();
 
+        $byUserRows = UsageEvent::query()
+            ->where('created_at', '>=', $since)
+            ->where('event', 'module_click')
+            ->whereNotNull('user_label')
+            ->where('user_label', '!=', '')
+            ->selectRaw('user_label, COUNT(*) as c')
+            ->groupBy('user_label')
+            ->orderByDesc('c')
+            ->limit(30)
+            ->get();
+
+        $byUser = $byUserRows->map(function ($row) {
+            return [
+                'user' => $row->user_label,
+                'clicks' => (int) $row->c,
+            ];
+        })->values()->all();
+
         $dateExpr = $this->dateExpression();
         $dailyRows = UsageEvent::query()
             ->where('created_at', '>=', $since)
@@ -175,6 +196,7 @@ class UsageStatsController extends Controller
             'unique_visitors_estimate' => $uniqueVisitors,
             'by_app' => $byApp,
             'by_program' => $byProgram,
+            'by_user' => $byUser,
             'daily' => $daily,
         ]);
     }
